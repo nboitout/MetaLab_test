@@ -1,0 +1,2631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESSEC Metalab — Data, Technology & Society</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+
+/* ════════════════════════════════════════
+   DESIGN TOKENS
+════════════════════════════════════════ */
+:root {
+  --surface:                   #f9f9fc;
+  --surface-container-lowest:  #ffffff;
+  --surface-container-low:     #f3f3f6;
+  --surface-container:         #eeeef0;
+  --surface-container-high:    #e8e8ec;
+  --surface-container-highest: #e2e2e6;
+  --primary:                   #003cc2;
+  --primary-container:         #0050fa;
+  --gradient:                  linear-gradient(135deg, #003cc2 0%, #0050fa 100%);
+  --tertiary-fixed:            #dce8ff;
+  --on-tertiary-fixed:         #003cc2;
+  --on-surface:                #1a1c1e;
+  --on-surface-variant:        #434656;
+  --on-surface-dim:            #9496a6;
+  --on-primary:                #ffffff;
+  --outline-variant:           rgba(26,28,30,.12);
+  --shadow-float:  0px 12px 32px rgba(26,28,30,.06);
+  --shadow-card:   0px 4px  16px rgba(26,28,30,.04);
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body:    'Inter', sans-serif;
+  --radius: 0px;
+}
+
+/* ════════════════════════════════════════
+   RESET & BASE
+════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--surface);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-weight: 400;
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ════════════════════════════════════════
+   PAGE TRANSITIONS
+════════════════════════════════════════ */
+.page { display: none; animation: pageFadeIn .4s ease both; }
+.page.active { display: block; }
+
+@keyframes pageFadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ════════════════════════════════════════
+   TYPOGRAPHY TOKENS
+════════════════════════════════════════ */
+.display-lg  { font-family:var(--font-display); font-size:clamp(3rem,5.5vw,5rem);    font-weight:700; line-height:.96;  letter-spacing:-.035em; }
+.display-md  { font-family:var(--font-display); font-size:clamp(2rem,3.5vw,3.25rem); font-weight:700; line-height:1.05; letter-spacing:-.025em; }
+.headline-lg { font-family:var(--font-display); font-size:1.5rem;  font-weight:600; line-height:1.25; letter-spacing:-.015em; }
+.headline-md { font-family:var(--font-display); font-size:1.15rem; font-weight:600; line-height:1.3;  letter-spacing:-.01em; }
+.body-lg     { font-family:var(--font-body); font-size:1rem;    font-weight:400; line-height:1.75; color:var(--on-surface-variant); }
+.body-md     { font-family:var(--font-body); font-size:.875rem; font-weight:400; line-height:1.7;  color:var(--on-surface-variant); }
+.label-sm    { font-family:var(--font-body); font-size:.68rem;  font-weight:500; letter-spacing:.14em; text-transform:uppercase; color:var(--on-surface-dim); }
+
+/* ════════════════════════════════════════
+   GLOBAL NAV
+════════════════════════════════════════ */
+.global-nav {
+  position: fixed; top:0; left:0; right:0; z-index:200;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 56px; height: 68px;
+  background: rgba(249,249,252,.88);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 1px 0 var(--outline-variant), var(--shadow-float);
+  transition: background .3s;
+}
+.nav-logo { display:flex; align-items:center; gap:12px; text-decoration:none; cursor:pointer; }
+.nav-logo-mark {
+  width:32px; height:32px; background:var(--gradient);
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-display); font-size:.72rem; font-weight:700; color:white;
+}
+.nav-wordmark {
+  font-family:var(--font-display); font-size:.95rem; font-weight:600;
+  color:var(--on-surface); letter-spacing:-.01em;
+}
+.nav-wordmark sub {
+  font-size:.6rem; font-weight:400; color:var(--on-surface-dim);
+  font-family:var(--font-body); letter-spacing:.07em; text-transform:uppercase;
+  vertical-align:middle; margin-left:4px;
+}
+.nav-links { display:flex; align-items:center; gap:36px; list-style:none; }
+.nav-links a {
+  font-family:var(--font-display); font-size:.82rem; font-weight:500;
+  color:var(--on-surface-variant); text-decoration:none; cursor:pointer;
+  transition:color .2s; padding-bottom:3px;
+  border-bottom:2px solid transparent;
+}
+.nav-links a:hover { color:var(--primary-container); }
+.nav-links a.active { color:var(--primary-container); border-bottom-color:var(--primary-container); }
+.nav-cta {
+  display:inline-flex; align-items:center; gap:8px;
+  font-family:var(--font-display); font-size:.8rem; font-weight:600;
+  padding:10px 22px; background:var(--gradient); color:white;
+  border-radius:var(--radius); border:none; cursor:pointer;
+  text-decoration:none; transition:opacity .2s;
+}
+.nav-cta:hover { opacity:.88; }
+
+/* ════════════════════════════════════════
+   SHARED SECTION SHELL
+════════════════════════════════════════ */
+.section { padding:100px 56px; }
+.section.surface        { background:var(--surface); }
+.section.surface-low    { background:var(--surface-container-low); }
+.section.surface-mid    { background:var(--surface-container); }
+.section.surface-white  { background:var(--surface-container-lowest); }
+
+.section-hd {
+  display:grid; grid-template-columns:1fr auto; align-items:flex-end; margin-bottom:56px;
+}
+.section-hd .label-sm { display:block; margin-bottom:10px; color:var(--primary-container); }
+.section-rule { width:48px; height:3px; background:var(--gradient); margin-top:20px; }
+
+/* ════════════════════════════════════════
+   SHARED COMPONENTS
+════════════════════════════════════════ */
+/* Ribbon chips */
+.ribbon {
+  display:inline-block; font-family:var(--font-body); font-size:.65rem; font-weight:500;
+  letter-spacing:.07em; text-transform:uppercase; padding:4px 10px;
+  background:var(--tertiary-fixed); color:var(--on-tertiary-fixed); border-radius:var(--radius);
+}
+.ribbon.dim { background:var(--surface-container); color:var(--on-surface-variant); }
+.ribbon-wrap { display:flex; flex-wrap:wrap; gap:8px; }
+
+/* Buttons */
+.btn-primary {
+  display:inline-flex; align-items:center; gap:10px;
+  font-family:var(--font-display); font-size:.875rem; font-weight:600;
+  padding:14px 32px; background:var(--gradient); color:white;
+  border-radius:var(--radius); border:none; cursor:pointer; text-decoration:none;
+  transition:opacity .2s, transform .2s;
+}
+.btn-primary:hover { opacity:.88; transform:translateY(-1px); }
+
+.btn-secondary {
+  display:inline-flex; align-items:center; gap:10px;
+  font-family:var(--font-display); font-size:.875rem; font-weight:500;
+  padding:14px 32px; background:var(--surface-container-highest); color:var(--on-surface);
+  border-radius:var(--radius); border:none; cursor:pointer; text-decoration:none;
+  transition:background .2s;
+}
+.btn-secondary:hover { background:var(--surface-container-high); }
+
+.btn-tertiary {
+  display:inline-flex; align-items:center; gap:8px;
+  font-family:var(--font-display); font-size:.875rem; font-weight:500;
+  color:var(--primary-container); text-decoration:none;
+  border-bottom:2px solid var(--primary-container); padding-bottom:4px;
+  cursor:pointer; transition:opacity .2s;
+}
+.btn-tertiary:hover { opacity:.7; }
+
+/* CTA band */
+.cta-band {
+  background:var(--gradient); padding:80px 56px;
+  display:grid; grid-template-columns:1fr auto; align-items:center; gap:48px;
+  position:relative; overflow:hidden;
+}
+.cta-band::before {
+  content:'NOW'; font-family:var(--font-display); font-size:22vw; font-weight:700;
+  color:rgba(255,255,255,.04); position:absolute; right:-40px; bottom:-60px;
+  line-height:1; letter-spacing:-.06em; pointer-events:none;
+}
+.cta-title { font-family:var(--font-display); font-size:clamp(1.8rem,3vw,2.8rem); font-weight:700; letter-spacing:-.03em; color:#fff; line-height:1.1; margin-bottom:12px; }
+.cta-sub { font-size:1rem; color:rgba(255,255,255,.65); max-width:480px; }
+.cta-actions { display:flex; gap:14px; flex-shrink:0; }
+.btn-white {
+  display:inline-flex; align-items:center; gap:10px;
+  font-family:var(--font-display); font-size:.875rem; font-weight:600;
+  padding:14px 28px; background:#fff; color:var(--primary);
+  border-radius:var(--radius); text-decoration:none; cursor:pointer;
+  transition:opacity .2s, transform .2s;
+}
+.btn-white:hover { opacity:.9; transform:translateY(-1px); }
+.btn-ghost-white {
+  display:inline-flex; align-items:center; gap:10px;
+  font-family:var(--font-display); font-size:.875rem; font-weight:500;
+  padding:14px 28px; background:rgba(255,255,255,.12); color:#fff;
+  border-radius:var(--radius); text-decoration:none; cursor:pointer;
+  transition:background .2s;
+}
+.btn-ghost-white:hover { background:rgba(255,255,255,.2); }
+
+/* Footer */
+footer {
+  background:var(--on-surface); padding:72px 56px 36px;
+}
+.footer-grid { display:grid; grid-template-columns:2.2fr 1fr 1fr 1fr; gap:48px; margin-bottom:56px; }
+.footer-brand-name {
+  font-family:var(--font-display); font-size:1.3rem; font-weight:700; color:white;
+  letter-spacing:-.02em; margin-bottom:8px; display:flex; align-items:center; gap:12px;
+}
+.footer-logo-mark {
+  width:28px; height:28px; background:var(--gradient);
+  display:flex; align-items:center; justify-content:center;
+  font-size:.65rem; font-weight:700; color:white; font-family:var(--font-display);
+}
+.footer-tagline { font-size:.875rem; color:rgba(255,255,255,.4); line-height:1.7; max-width:300px; margin-bottom:28px; }
+.footer-socials { display:flex; gap:10px; }
+.footer-social {
+  font-family:var(--font-display); font-size:.68rem; font-weight:500; letter-spacing:.1em; text-transform:uppercase;
+  padding:8px 16px; background:rgba(255,255,255,.08); color:rgba(255,255,255,.55);
+  text-decoration:none; transition:background .2s, color .2s;
+}
+.footer-social:hover { background:rgba(255,255,255,.15); color:white; }
+.footer-col h4 {
+  font-family:var(--font-display); font-size:.65rem; font-weight:600; letter-spacing:.18em;
+  text-transform:uppercase; color:rgba(255,255,255,.3); margin-bottom:20px;
+}
+.footer-col ul { list-style:none; display:flex; flex-direction:column; gap:12px; }
+.footer-col a {
+  font-size:.875rem; color:rgba(255,255,255,.55); text-decoration:none;
+  cursor:pointer; transition:color .2s;
+}
+.footer-col a:hover { color:white; }
+.footer-bottom {
+  padding-top:32px; border-top:1px solid rgba(255,255,255,.08);
+  display:flex; justify-content:space-between; align-items:center;
+}
+.footer-copy { font-size:.7rem; color:rgba(255,255,255,.28); letter-spacing:.04em; }
+
+/* Scroll animation */
+.fade-up { opacity:0; transform:translateY(22px); transition:opacity .65s ease, transform .65s ease; }
+.fade-up.visible { opacity:1; transform:translateY(0); }
+
+/* Scrollbar */
+::-webkit-scrollbar { width:4px; }
+::-webkit-scrollbar-track { background:var(--surface-container); }
+::-webkit-scrollbar-thumb { background:var(--primary-container); }
+
+/* ════════════════════════════════════════
+   HOMEPAGE — HERO
+════════════════════════════════════════ */
+.home-hero {
+  min-height:100vh; display:grid; grid-template-columns:55% 45%;
+  padding-top:68px; position:relative; overflow:hidden;
+}
+.home-hero-left {
+  background:var(--gradient); padding:80px 64px 80px 56px;
+  display:flex; flex-direction:column; justify-content:center;
+  position:relative; overflow:hidden;
+}
+.home-hero-left::before {
+  content:''; position:absolute; inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
+  pointer-events:none;
+}
+.hero-ghost { font-family:var(--font-display); font-size:30vw; font-weight:700; color:rgba(255,255,255,.03); position:absolute; bottom:-80px; right:-60px; line-height:1; letter-spacing:-.06em; pointer-events:none; user-select:none; }
+.hero-eyebrow { font-family:var(--font-body); font-size:.68rem; font-weight:500; letter-spacing:.18em; text-transform:uppercase; color:rgba(255,255,255,.5); margin-bottom:32px; display:flex; align-items:center; gap:14px; position:relative; z-index:1; }
+.hero-eyebrow::before { content:''; display:block; width:32px; height:1px; background:rgba(255,255,255,.4); }
+.hero-title { font-family:var(--font-display); font-size:clamp(3rem,5.5vw,5.5rem); font-weight:700; line-height:.93; letter-spacing:-.04em; color:#fff; margin-bottom:36px; position:relative; z-index:1; }
+.hero-title em { font-style:normal; color:rgba(255,255,255,.5); }
+.hero-desc { font-family:var(--font-body); font-size:1.05rem; line-height:1.7; color:rgba(255,255,255,.7); max-width:420px; margin-bottom:48px; position:relative; z-index:1; }
+.hero-actions { display:flex; gap:14px; flex-wrap:wrap; position:relative; z-index:1; }
+.btn-hero-primary {
+  display:inline-flex; align-items:center; gap:10px;
+  font-family:var(--font-display); font-size:.875rem; font-weight:600;
+  padding:14px 32px; background:#fff; color:var(--primary);
+  border-radius:var(--radius); text-decoration:none; cursor:pointer;
+  transition:opacity .2s, transform .2s;
+}
+.btn-hero-primary:hover { opacity:.9; transform:translateY(-1px); }
+.btn-hero-ghost {
+  display:inline-flex; align-items:center; gap:10px;
+  font-family:var(--font-display); font-size:.875rem; font-weight:500;
+  padding:14px 32px; background:rgba(255,255,255,.12); color:#fff;
+  border-radius:var(--radius); text-decoration:none; cursor:pointer;
+  transition:background .2s;
+}
+.btn-hero-ghost:hover { background:rgba(255,255,255,.2); }
+
+/* Hero right */
+.home-hero-right {
+  background:var(--surface-container-lowest); padding:80px 56px 0 64px;
+  display:flex; flex-direction:column; justify-content:center;
+}
+.manifesto-block { padding:28px 0 28px 24px; border-bottom:1px solid var(--outline-variant); position:relative; animation:fadeRight .9s both; }
+.manifesto-block:first-child { padding-top:0; }
+.manifesto-block:last-child { border-bottom:none; }
+.manifesto-block:nth-child(2) { animation-delay:.15s; }
+.manifesto-block:nth-child(3) { animation-delay:.3s; }
+@keyframes fadeRight { from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)} }
+.manifesto-index { position:absolute; left:0; top:30px; font-family:var(--font-body); font-size:.6rem; font-weight:500; color:var(--primary-container); letter-spacing:.1em; }
+.manifesto-block:first-child .manifesto-index { top:2px; }
+.manifesto-text { font-family:var(--font-display); font-size:1rem; font-weight:500; line-height:1.5; color:var(--on-surface); letter-spacing:-.008em; }
+.hero-stats { display:grid; grid-template-columns:repeat(3,1fr); background:var(--surface-container-low); margin:48px -56px 0 -64px; }
+.hero-stat { padding:24px 28px; border-right:1px solid var(--outline-variant); }
+.hero-stat:last-child { border-right:none; }
+.hero-stat-num { font-family:var(--font-display); font-size:2.2rem; font-weight:700; color:var(--primary-container); letter-spacing:-.04em; line-height:1; margin-bottom:4px; }
+.hero-stat-label { font-size:.68rem; font-weight:400; color:var(--on-surface-dim); letter-spacing:.05em; text-transform:uppercase; }
+
+/* Ticker */
+.ticker { background:var(--primary); overflow:hidden; height:44px; display:flex; align-items:center; }
+.ticker-inner { display:flex; white-space:nowrap; animation:ticker 28s linear infinite; }
+@keyframes ticker { from{transform:translateX(0)}to{transform:translateX(-50%)} }
+.ticker-item { font-family:var(--font-display); font-size:.7rem; font-weight:600; letter-spacing:.18em; text-transform:uppercase; color:rgba(255,255,255,.65); padding:0 32px; }
+.ticker-item strong { color:#fff; }
+.ticker-sep { color:rgba(255,255,255,.25); padding:0 8px; }
+
+/* Ideas grid */
+.ideas-layout { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+.idea-card {
+  background:var(--surface-container-lowest); padding:36px; box-shadow:var(--shadow-card);
+  text-decoration:none; color:var(--on-surface); display:flex; flex-direction:column; gap:16px;
+  position:relative; transition:box-shadow .25s, transform .25s; overflow:hidden; cursor:pointer;
+}
+.idea-card::after { content:''; position:absolute; top:0; left:0; width:100%; height:3px; background:var(--gradient); transform:scaleX(0); transform-origin:left; transition:transform .35s; }
+.idea-card:hover { box-shadow:var(--shadow-float); transform:translateY(-3px); }
+.idea-card:hover::after { transform:scaleX(1); }
+.idea-card.featured { grid-column:1/-1; display:grid; grid-template-columns:1fr 1fr; gap:40px; background:var(--gradient); color:white; }
+.idea-card.featured .ribbon { background:rgba(255,255,255,.18); color:rgba(255,255,255,.9); }
+.idea-card.featured .body-md { color:rgba(255,255,255,.72); }
+.idea-card.featured .idea-meta { color:rgba(255,255,255,.5); border-top-color:rgba(255,255,255,.15); }
+.idea-card.featured::after { display:none; }
+.idea-feat-left { display:flex; flex-direction:column; justify-content:space-between; }
+.idea-feat-right { display:flex; flex-direction:column; justify-content:center; gap:16px; }
+.idea-meta { font-size:.72rem; color:var(--on-surface-dim); padding-top:16px; border-top:1px solid var(--outline-variant); margin-top:auto; }
+
+/* Focus cards */
+.focus-grid-home { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+.focus-card-home {
+  background:var(--surface-container-lowest); padding:40px 36px; box-shadow:var(--shadow-card);
+  position:relative; overflow:hidden; transition:box-shadow .25s, transform .25s;
+}
+.focus-card-home:hover { box-shadow:var(--shadow-float); transform:translateY(-2px); }
+.focus-card-home::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:var(--gradient); transform:scaleX(0); transform-origin:left; transition:transform .35s; }
+.focus-card-home:hover::before { transform:scaleX(1); }
+.focus-card-ghost { font-family:var(--font-display); font-size:7rem; font-weight:700; color:rgba(0,80,250,.05); position:absolute; bottom:-16px; right:16px; line-height:1; letter-spacing:-.05em; pointer-events:none; }
+.focus-icon { width:44px; height:44px; background:var(--gradient); display:flex; align-items:center; justify-content:center; margin-bottom:24px; }
+.focus-icon svg { width:20px; height:20px; stroke:white; fill:none; stroke-width:1.7; }
+.focus-title { font-family:var(--font-display); font-size:1.1rem; font-weight:600; color:var(--on-surface); letter-spacing:-.01em; margin-bottom:10px; }
+
+/* Contributors */
+.contributors-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+.contributor-card { background:var(--surface-container-lowest); padding:28px 24px; box-shadow:var(--shadow-card); transition:box-shadow .2s, transform .2s; }
+.contributor-card:hover { box-shadow:var(--shadow-float); transform:translateY(-2px); }
+.contributor-initials { width:48px; height:48px; background:var(--gradient); display:flex; align-items:center; justify-content:center; margin-bottom:16px; font-family:var(--font-display); font-size:.9rem; font-weight:700; color:white; letter-spacing:.02em; }
+.contributor-name { font-family:var(--font-display); font-size:.92rem; font-weight:600; color:var(--on-surface); margin-bottom:4px; letter-spacing:-.01em; }
+.contributor-role { font-size:.72rem; color:var(--on-surface-dim); margin-bottom:14px; }
+
+/* Events */
+.event-item {
+  background:var(--surface-container-lowest); display:grid; grid-template-columns:88px 1fr auto;
+  align-items:center; gap:40px; padding:32px 40px; box-shadow:var(--shadow-card);
+  text-decoration:none; color:var(--on-surface); margin-bottom:12px;
+  transition:box-shadow .2s, transform .2s; cursor:pointer;
+}
+.event-item:hover { box-shadow:var(--shadow-float); transform:translateY(-2px); }
+.event-date-block { text-align:center; }
+.event-date-month { font-size:.6rem; font-weight:500; letter-spacing:.15em; text-transform:uppercase; color:var(--primary-container); display:block; margin-bottom:2px; }
+.event-date-day { font-family:var(--font-display); font-size:2.8rem; font-weight:700; letter-spacing:-.04em; color:var(--on-surface); line-height:1; }
+.event-tag { font-size:.65rem; font-weight:500; letter-spacing:.12em; text-transform:uppercase; color:var(--primary-container); margin-bottom:6px; }
+.event-title-text { font-family:var(--font-display); font-size:1.25rem; font-weight:600; letter-spacing:-.01em; color:var(--on-surface); }
+.event-arrow { font-family:var(--font-display); font-size:1.4rem; color:var(--on-surface-dim); transition:transform .2s, color .2s; }
+.event-item:hover .event-arrow { transform:translateX(5px); color:var(--primary-container); }
+
+/* ════════════════════════════════════════
+   ABOUT PAGE — PAGE HERO
+════════════════════════════════════════ */
+.page-hero {
+  background:var(--gradient); display:grid; grid-template-columns:1fr 1fr;
+  min-height:62vh; padding-top:68px; position:relative; overflow:hidden;
+}
+.page-hero::before {
+  content:''; position:absolute; inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.045'/%3E%3C/svg%3E");
+  pointer-events:none;
+}
+.page-hero-ghost { font-family:var(--font-display); font-size:38vw; font-weight:700; color:rgba(255,255,255,.03); position:absolute; bottom:-80px; right:-60px; line-height:1; letter-spacing:-.06em; pointer-events:none; user-select:none; }
+.page-hero-left { padding:72px 64px 72px 56px; display:flex; flex-direction:column; justify-content:flex-end; position:relative; z-index:1; }
+.page-breadcrumb { display:flex; align-items:center; gap:10px; font-family:var(--font-body); font-size:.68rem; font-weight:500; letter-spacing:.14em; text-transform:uppercase; color:rgba(255,255,255,.4); margin-bottom:32px; cursor:pointer; }
+.page-breadcrumb a { color:rgba(255,255,255,.4); text-decoration:none; cursor:pointer; transition:color .2s; }
+.page-breadcrumb a:hover { color:rgba(255,255,255,.75); }
+.page-breadcrumb span { color:rgba(255,255,255,.22); }
+.page-hero-title { font-family:var(--font-display); font-size:clamp(3.5rem,7vw,7rem); font-weight:700; line-height:.92; letter-spacing:-.04em; color:#fff; margin-bottom:32px; }
+.page-hero-sub { font-family:var(--font-body); font-size:1.05rem; line-height:1.7; color:rgba(255,255,255,.65); max-width:440px; }
+.page-hero-right { padding:72px 56px 72px 0; display:flex; flex-direction:column; justify-content:flex-end; position:relative; z-index:1; }
+.hsi { border-top:1px solid rgba(255,255,255,.1); padding:16px 24px; display:flex; align-items:center; justify-content:space-between; text-decoration:none; cursor:pointer; transition:background .2s; }
+.hsi:hover { background:rgba(255,255,255,.06); }
+.hsi-num { font-family:var(--font-body); font-size:.6rem; font-weight:500; letter-spacing:.12em; text-transform:uppercase; color:rgba(255,255,255,.3); min-width:28px; }
+.hsi-label { font-family:var(--font-display); font-size:.9rem; font-weight:500; color:rgba(255,255,255,.72); flex:1; letter-spacing:-.005em; }
+.hsi-arrow { color:rgba(255,255,255,.25); font-size:1rem; transition:transform .2s, color .2s; }
+.hsi:hover .hsi-arrow { transform:translateX(4px); color:rgba(255,255,255,.6); }
+
+/* Anchor nav */
+.anchor-nav {
+  position:sticky; top:68px; z-index:100;
+  background:var(--surface-container-lowest);
+  border-bottom:1px solid var(--outline-variant);
+  display:flex; align-items:center; overflow-x:auto; scrollbar-width:none;
+  box-shadow:var(--shadow-card);
+}
+.anchor-nav::-webkit-scrollbar { display:none; }
+.anchor-link {
+  font-family:var(--font-display); font-size:.78rem; font-weight:500;
+  color:var(--on-surface-dim); text-decoration:none; cursor:pointer;
+  padding:0 28px; height:52px; display:flex; align-items:center;
+  white-space:nowrap; letter-spacing:-.005em;
+  border-bottom:3px solid transparent; transition:color .2s, border-color .2s; flex-shrink:0;
+}
+.anchor-link:hover { color:var(--primary-container); }
+.anchor-link.active { color:var(--primary-container); border-bottom-color:var(--primary-container); }
+
+/* About section specific styles */
+.principles-grid { display:grid; grid-template-columns:1fr 1fr; gap:72px; align-items:start; }
+.strategy-badge { display:inline-flex; align-items:center; gap:12px; padding:12px 20px; background:var(--tertiary-fixed); margin:28px 0; }
+.strategy-badge-label { font-family:var(--font-display); font-size:.78rem; font-weight:600; color:var(--primary); letter-spacing:-.005em; }
+.strategy-badge-tag { font-family:var(--font-body); font-size:.62rem; font-weight:500; letter-spacing:.12em; text-transform:uppercase; color:var(--on-tertiary-fixed); opacity:.6; }
+.values-list { display:flex; flex-direction:column; }
+.value-item { display:grid; grid-template-columns:44px 1fr; gap:20px; align-items:start; padding:28px 0; border-top:1px solid var(--outline-variant); }
+.value-item:last-child { border-bottom:1px solid var(--outline-variant); }
+.value-num { font-family:var(--font-display); font-size:2rem; font-weight:700; color:var(--primary-container); line-height:1; letter-spacing:-.04em; opacity:.3; padding-top:2px; }
+.value-text { font-family:var(--font-body); font-size:.9rem; line-height:1.7; color:var(--on-surface-variant); padding-top:4px; }
+.value-text strong { color:var(--on-surface); font-weight:500; }
+
+.mission-layout { display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:start; }
+.pull-quote-block { background:var(--gradient); padding:52px 48px; position:relative; overflow:hidden; }
+.pull-quote-block::after { content:'"'; font-family:var(--font-display); font-size:14rem; font-weight:700; color:rgba(255,255,255,.06); line-height:1; position:absolute; bottom:-40px; right:16px; pointer-events:none; }
+.pull-quote-eyebrow { font-family:var(--font-body); font-size:.65rem; font-weight:500; letter-spacing:.18em; text-transform:uppercase; color:rgba(255,255,255,.4); margin-bottom:24px; }
+.pull-quote-text { font-family:var(--font-display); font-size:clamp(1.1rem,2vw,1.45rem); font-weight:600; line-height:1.45; letter-spacing:-.015em; color:#fff; }
+.mission-body { display:flex; flex-direction:column; gap:24px; }
+.mission-body p { font-family:var(--font-body); font-size:.9rem; line-height:1.8; color:var(--on-surface-variant); }
+.mission-highlight { background:var(--surface-container-low); border-left:4px solid var(--primary-container); padding:24px 28px; }
+.mission-highlight p { font-family:var(--font-display); font-size:.95rem; font-weight:500; line-height:1.6; letter-spacing:-.008em; color:var(--on-surface); }
+
+.focus-grid-about { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+.focus-card-about {
+  background:var(--surface-container-lowest); padding:44px 40px; box-shadow:var(--shadow-card);
+  position:relative; overflow:hidden; display:flex; flex-direction:column; gap:16px;
+  transition:box-shadow .25s, transform .25s;
+}
+.focus-card-about:hover { box-shadow:var(--shadow-float); transform:translateY(-3px); }
+.focus-card-about::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:var(--gradient); transform:scaleX(0); transform-origin:left; transition:transform .35s; }
+.focus-card-about:hover::before { transform:scaleX(1); }
+
+.actions-layout { display:grid; grid-template-columns:1fr 1fr; gap:72px; align-items:start; }
+.production-list { display:flex; flex-direction:column; }
+.production-item { display:flex; align-items:flex-start; gap:20px; padding:20px 0; border-top:1px solid var(--outline-variant); }
+.production-item:last-child { border-bottom:1px solid var(--outline-variant); }
+.prod-index { font-family:var(--font-body); font-size:.62rem; font-weight:500; letter-spacing:.1em; text-transform:uppercase; color:var(--primary-container); min-width:24px; padding-top:2px; }
+.prod-label { font-family:var(--font-display); font-size:.9rem; font-weight:500; color:var(--on-surface); letter-spacing:-.005em; line-height:1.4; }
+
+.coop-intro-grid { display:grid; grid-template-columns:1fr 1fr; gap:72px; margin-bottom:56px; }
+.coop-type-item { padding:20px 0 20px 20px; border-left:3px solid var(--outline-variant); margin-bottom:4px; transition:border-color .2s; }
+.coop-type-item:hover { border-left-color:var(--primary-container); }
+.coop-type-label { font-family:var(--font-display); font-size:.88rem; font-weight:600; color:var(--on-surface); letter-spacing:-.005em; margin-bottom:6px; }
+.coop-type-desc { font-family:var(--font-body); font-size:.82rem; line-height:1.65; color:var(--on-surface-variant); }
+.partner-cards { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+.partner-card { background:var(--surface-container-lowest); box-shadow:var(--shadow-card); padding:40px 40px 36px; display:grid; grid-template-rows:auto 1fr auto; gap:20px; transition:box-shadow .25s, transform .25s; position:relative; overflow:hidden; }
+.partner-card::after { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:var(--gradient); }
+.partner-card:hover { box-shadow:var(--shadow-float); transform:translateY(-3px); }
+.partner-name { font-family:var(--font-display); font-size:1.5rem; font-weight:700; color:var(--on-surface); letter-spacing:-.025em; line-height:1; }
+.partner-desc { font-family:var(--font-body); font-size:.875rem; line-height:1.75; color:var(--on-surface-variant); }
+
+.research-layout { display:grid; grid-template-columns:1.1fr 1fr; gap:80px; align-items:start; }
+.research-body { display:flex; flex-direction:column; gap:24px; }
+.research-body p { font-family:var(--font-body); font-size:.9rem; line-height:1.8; color:var(--on-surface-variant); }
+.research-body p strong { color:var(--on-surface); font-weight:500; }
+.research-stat-stack { display:flex; flex-direction:column; gap:20px; }
+.research-stat-card { background:var(--surface-container-lowest); box-shadow:var(--shadow-card); padding:36px; position:relative; overflow:hidden; transition:box-shadow .25s; }
+.research-stat-card::before { content:''; position:absolute; top:0; left:0; width:4px; height:100%; background:var(--gradient); }
+.research-stat-card:hover { box-shadow:var(--shadow-float); }
+.rs-num { font-family:var(--font-display); font-size:3.2rem; font-weight:700; color:var(--primary-container); letter-spacing:-.04em; line-height:1; margin-bottom:6px; }
+.rs-label { font-family:var(--font-display); font-size:.9rem; font-weight:600; color:var(--on-surface); letter-spacing:-.008em; margin-bottom:10px; }
+.rs-desc { font-family:var(--font-body); font-size:.8rem; line-height:1.65; color:var(--on-surface-variant); }
+.discipline-cloud { display:flex; flex-wrap:wrap; gap:8px; margin-top:28px; }
+
+/* ════════════════════════════════════════
+   RESPONSIVE
+════════════════════════════════════════ */
+@media (max-width:1100px) {
+  .global-nav { padding:0 24px; }
+  .nav-links { gap:20px; }
+  .home-hero { grid-template-columns:1fr; }
+  .home-hero-right { display:none; }
+  .home-hero-left { min-height:calc(100vh - 68px); padding:60px 28px; }
+  .section { padding:72px 28px; }
+  .ideas-layout, .focus-grid-home, .focus-grid-about { grid-template-columns:1fr; }
+  .idea-card.featured { grid-template-columns:1fr; }
+  .contributors-grid { grid-template-columns:repeat(2,1fr); }
+  .footer-grid { grid-template-columns:1fr 1fr; }
+  .cta-band { grid-template-columns:1fr; }
+  .event-item { grid-template-columns:70px 1fr; }
+  .event-arrow { display:none; }
+  .page-hero { grid-template-columns:1fr; }
+  .page-hero-right { display:none; }
+  .page-hero-left { padding:56px 28px; min-height:50vh; }
+  .principles-grid, .mission-layout, .actions-layout,
+  .coop-intro-grid, .research-layout { grid-template-columns:1fr; gap:48px; }
+  .partner-cards { grid-template-columns:1fr; }
+  .focus-grid-about { grid-template-columns:1fr; }
+  .focus-grid-home { grid-template-columns:1fr 1fr; }
+  .anchor-link { padding:0 18px; }
+}
+/* ── Language Toggle ── */
+.lang-toggle {
+  display: flex; align-items: center; gap: 2px;
+  padding: 5px 6px;
+  background: var(--surface-container-low);
+  margin-right: 4px;
+}
+.lang-btn {
+  font-family: var(--font-display); font-size: .72rem; font-weight: 600;
+  letter-spacing: .1em; text-transform: uppercase;
+  color: var(--on-surface-dim); background: none; border: none;
+  cursor: pointer; padding: 4px 8px;
+  transition: color .15s, background .15s;
+  line-height: 1;
+}
+.lang-btn:hover { color: var(--on-surface); }
+.lang-btn.active {
+  color: var(--on-primary);
+  background: var(--gradient);
+}
+.lang-sep {
+  font-size: .6rem; color: var(--outline-variant);
+  user-select: none; pointer-events: none; padding: 0 1px;
+}
+
+@media (max-width:640px) {
+  .nav-links { display:none; }
+  .footer-grid { grid-template-columns:1fr; }
+  .contributors-grid { grid-template-columns:repeat(2,1fr); }
+  .focus-grid-home { grid-template-columns:1fr; }
+}
+
+/* ════════════════════════════════════════
+   RESEARCH PAGE
+════════════════════════════════════════ */
+
+/* ── Cluster pills / filter ── */
+.cluster-filter-bar {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin-bottom: 48px;
+}
+.cluster-chip {
+  font-family: var(--font-body); font-size: .68rem; font-weight: 500;
+  letter-spacing: .06em; text-transform: uppercase; padding: 8px 16px;
+  background: var(--surface-container-high); color: var(--on-surface-variant);
+  border: none; cursor: pointer; border-radius: var(--radius);
+  transition: background .15s, color .15s;
+}
+.cluster-chip:hover { background: var(--surface-container-highest); color: var(--on-surface); }
+.cluster-chip.active { background: var(--gradient); color: white; }
+
+.pub-search {
+  flex: 1; min-width: 200px; max-width: 320px;
+  font-family: var(--font-body); font-size: .875rem;
+  padding: 10px 16px; background: var(--surface-container-lowest);
+  border: none; border-bottom: 2px solid var(--outline-variant);
+  color: var(--on-surface); outline: none; transition: border-color .2s;
+}
+.pub-search:focus { border-bottom-color: var(--primary-container); }
+.pub-search::placeholder { color: var(--on-surface-dim); }
+.pub-count { font-family: var(--font-body); font-size: .72rem; color: var(--on-surface-dim); letter-spacing: .04em; margin-left: auto; align-self: center; }
+
+/* ── Cluster cards (4-grid) ── */
+.cluster-cards {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;
+}
+.cluster-card {
+  background: var(--surface-container-lowest);
+  padding: 48px 44px; box-shadow: var(--shadow-card);
+  position: relative; overflow: hidden;
+  transition: box-shadow .25s, transform .25s;
+  display: flex; flex-direction: column; gap: 18px;
+  cursor: pointer;
+}
+.cluster-card:hover { box-shadow: var(--shadow-float); transform: translateY(-3px); }
+.cluster-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: var(--gradient); transform: scaleX(0); transform-origin: left; transition: transform .35s;
+}
+.cluster-card:hover::before, .cluster-card.selected::before { transform: scaleX(1); }
+.cluster-card.selected { box-shadow: var(--shadow-float); outline: 2px solid var(--primary-container); outline-offset: -2px; }
+
+.cluster-num {
+  font-family: var(--font-display); font-size: 6rem; font-weight: 700;
+  color: rgba(0,80,250,.05); position: absolute;
+  bottom: -18px; right: 20px; line-height: 1; letter-spacing: -.05em; pointer-events: none;
+}
+.cluster-icon { width: 48px; height: 48px; background: var(--gradient); display: flex; align-items: center; justify-content: center; }
+.cluster-icon svg { width: 22px; height: 22px; stroke: white; fill: none; stroke-width: 1.7; }
+.cluster-name { font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; color: var(--on-surface); letter-spacing: -.015em; line-height: 1.2; }
+.cluster-desc { font-family: var(--font-body); font-size: .85rem; line-height: 1.75; color: var(--on-surface-variant); }
+.cluster-paper-count {
+  margin-top: auto;
+  font-family: var(--font-body); font-size: .68rem; font-weight: 500;
+  letter-spacing: .1em; text-transform: uppercase; color: var(--primary-container);
+  padding-top: 16px; border-top: 1px solid var(--outline-variant);
+}
+
+/* ── Featured paper ── */
+.featured-paper {
+  background: var(--gradient); padding: 60px 56px;
+  display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 56px;
+  position: relative; overflow: hidden; margin-bottom: 24px;
+}
+.featured-paper::after {
+  content: '"'; font-family: var(--font-display); font-size: 18rem; font-weight: 700;
+  color: rgba(255,255,255,.05); position: absolute; right: -20px; bottom: -60px; line-height: 1; pointer-events: none;
+}
+.fp-eyebrow { font-family: var(--font-body); font-size: .65rem; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: rgba(255,255,255,.45); margin-bottom: 16px; }
+.fp-title { font-family: var(--font-display); font-size: clamp(1.4rem, 2.5vw, 2.1rem); font-weight: 700; color: white; letter-spacing: -.02em; line-height: 1.2; margin-bottom: 20px; max-width: 640px; }
+.fp-abstract { font-family: var(--font-body); font-size: .9rem; line-height: 1.75; color: rgba(255,255,255,.65); max-width: 580px; }
+.fp-meta { margin-top: 28px; display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+.fp-cluster-pill {
+  font-family: var(--font-body); font-size: .65rem; font-weight: 500; letter-spacing: .1em; text-transform: uppercase;
+  padding: 5px 12px; background: rgba(255,255,255,.15); color: white;
+}
+.fp-read {
+  font-family: var(--font-display); font-size: .82rem; font-weight: 600; color: white;
+  text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+  border-bottom: 2px solid rgba(255,255,255,.4); padding-bottom: 3px; transition: border-color .2s; cursor: pointer;
+}
+.fp-read:hover { border-color: white; }
+
+/* ── Publication list ── */
+.pub-list { display: flex; flex-direction: column; gap: 12px; }
+.pub-item {
+  background: var(--surface-container-lowest);
+  box-shadow: var(--shadow-card);
+  padding: 28px 36px;
+  display: grid; grid-template-columns: 1fr auto;
+  align-items: start; gap: 32px;
+  transition: box-shadow .2s, transform .2s;
+  position: relative; overflow: hidden; cursor: pointer;
+}
+.pub-item::before {
+  content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%;
+  background: var(--gradient); transform: scaleY(0); transform-origin: top; transition: transform .3s;
+}
+.pub-item:hover { box-shadow: var(--shadow-float); transform: translateY(-2px); }
+.pub-item:hover::before { transform: scaleY(1); }
+.pub-item.hidden { display: none; }
+
+.pub-header { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 10px; flex-wrap: wrap; }
+.pub-type-badge {
+  font-family: var(--font-body); font-size: .6rem; font-weight: 500; letter-spacing: .12em; text-transform: uppercase;
+  padding: 3px 9px; background: var(--surface-container); color: var(--on-surface-variant); flex-shrink: 0; margin-top: 2px;
+}
+.pub-title { font-family: var(--font-display); font-size: 1rem; font-weight: 600; color: var(--on-surface); letter-spacing: -.01em; line-height: 1.3; }
+.pub-abstract { font-family: var(--font-body); font-size: .82rem; line-height: 1.7; color: var(--on-surface-variant); }
+.pub-footer { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.pub-cluster-chip {
+  font-family: var(--font-body); font-size: .6rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase;
+  padding: 3px 9px; background: var(--tertiary-fixed); color: var(--on-tertiary-fixed);
+}
+.pub-arrow { font-family: var(--font-display); font-size: 1.4rem; color: var(--on-surface-dim); align-self: center; transition: transform .2s, color .2s; flex-shrink: 0; }
+.pub-item:hover .pub-arrow { transform: translateX(4px); color: var(--primary-container); }
+
+.no-pubs { display: none; padding: 60px; text-align: center; }
+.no-pubs.visible { display: block; }
+.no-pubs-text { font-family: var(--font-display); font-size: 1rem; font-weight: 500; color: var(--on-surface-dim); }
+
+/* ── Methodology strip ── */
+.methodology-strip {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 1px;
+  background: var(--outline-variant);
+}
+.method-block {
+  background: var(--surface-container-lowest);
+  padding: 44px 40px;
+  transition: background .2s;
+}
+.method-block:hover { background: var(--surface-container-low); }
+.method-num { font-family: var(--font-display); font-size: 3rem; font-weight: 700; color: var(--primary-container); letter-spacing: -.04em; line-height: 1; margin-bottom: 12px; }
+.method-title { font-family: var(--font-display); font-size: 1rem; font-weight: 600; color: var(--on-surface); letter-spacing: -.01em; margin-bottom: 10px; }
+.method-desc { font-family: var(--font-body); font-size: .82rem; line-height: 1.7; color: var(--on-surface-variant); }
+
+/* Responsive */
+@media (max-width:1100px) {
+  .cluster-cards { grid-template-columns: 1fr; }
+  .featured-paper { grid-template-columns: 1fr; }
+  .pub-item { grid-template-columns: 1fr; }
+  .pub-arrow { display: none; }
+  .methodology-strip { grid-template-columns: 1fr; }
+}
+
+/* ════════════════════════════════════════
+   PEOPLE PAGE
+════════════════════════════════════════ */
+
+/* ── Core Team ── */
+.core-team-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+.core-team-bottom {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.core-card {
+  background: var(--surface-container-lowest);
+  padding: 44px 40px;
+  box-shadow: var(--shadow-card);
+  position: relative;
+  overflow: hidden;
+  transition: box-shadow .25s, transform .25s;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.core-card:hover { box-shadow: var(--shadow-float); transform: translateY(-3px); }
+.core-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: var(--gradient);
+}
+.core-card.director {
+  background: var(--gradient);
+  color: white;
+}
+.core-card.director::before { display: none; }
+
+.core-avatar {
+  width: 56px; height: 56px;
+  background: rgba(255,255,255,.18);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; color: white;
+  margin-bottom: 28px;
+  letter-spacing: .02em;
+}
+.core-card:not(.director) .core-avatar {
+  background: var(--gradient);
+  color: white;
+}
+.core-role-tag {
+  font-family: var(--font-body); font-size: .62rem; font-weight: 500;
+  letter-spacing: .14em; text-transform: uppercase;
+  color: rgba(255,255,255,.55); margin-bottom: 10px;
+}
+.core-card:not(.director) .core-role-tag { color: var(--primary-container); }
+.core-name {
+  font-family: var(--font-display); font-size: 1.35rem; font-weight: 700;
+  color: white; letter-spacing: -.02em; line-height: 1.15; margin-bottom: 16px;
+}
+.core-card:not(.director) .core-name { color: var(--on-surface); }
+.core-desc {
+  font-family: var(--font-body); font-size: .82rem; line-height: 1.7;
+  color: rgba(255,255,255,.65); margin-top: auto;
+}
+.core-card:not(.director) .core-desc { color: var(--on-surface-variant); }
+
+/* Ghost initial behind director cards */
+.core-ghost {
+  font-family: var(--font-display); font-size: 9rem; font-weight: 700;
+  color: rgba(255,255,255,.05); position: absolute;
+  bottom: -20px; right: 10px; line-height: 1; letter-spacing: -.05em; pointer-events: none;
+}
+
+/* ── Researcher Filter ── */
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 36px;
+}
+.filter-search {
+  flex: 1; min-width: 220px; max-width: 360px;
+  font-family: var(--font-body); font-size: .875rem;
+  padding: 10px 16px;
+  background: var(--surface-container-lowest);
+  border: none;
+  border-bottom: 2px solid var(--outline-variant);
+  color: var(--on-surface);
+  outline: none;
+  transition: border-color .2s;
+}
+.filter-search:focus { border-bottom-color: var(--primary-container); }
+.filter-search::placeholder { color: var(--on-surface-dim); }
+
+.dept-filters { display: flex; gap: 8px; flex-wrap: wrap; }
+.dept-chip {
+  font-family: var(--font-body); font-size: .68rem; font-weight: 500;
+  letter-spacing: .06em; text-transform: uppercase;
+  padding: 7px 14px;
+  background: var(--surface-container-high);
+  color: var(--on-surface-variant);
+  border: none; cursor: pointer;
+  border-radius: var(--radius);
+  transition: background .15s, color .15s;
+}
+.dept-chip:hover { background: var(--surface-container-highest); color: var(--on-surface); }
+.dept-chip.active {
+  background: var(--gradient);
+  color: white;
+}
+
+/* Professor grid */
+.prof-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  transition: opacity .2s;
+}
+.prof-card {
+  background: var(--surface-container-lowest);
+  padding: 24px 22px 20px;
+  box-shadow: var(--shadow-card);
+  transition: box-shadow .2s, transform .2s, opacity .25s;
+  display: flex; flex-direction: column; gap: 0;
+}
+.prof-card:hover { box-shadow: var(--shadow-float); transform: translateY(-2px); }
+.prof-card.hidden { display: none; }
+
+.prof-avatar {
+  width: 44px; height: 44px;
+  background: var(--gradient);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-size: .85rem; font-weight: 700; color: white;
+  margin-bottom: 14px; flex-shrink: 0;
+}
+.prof-name {
+  font-family: var(--font-display); font-size: .9rem; font-weight: 600;
+  color: var(--on-surface); letter-spacing: -.01em; line-height: 1.25;
+  margin-bottom: 4px;
+}
+.prof-rank {
+  font-family: var(--font-body); font-size: .7rem;
+  color: var(--on-surface-dim); margin-bottom: 12px; line-height: 1.3;
+}
+.prof-dept-ribbon {
+  margin-top: auto;
+  display: inline-block;
+  font-family: var(--font-body); font-size: .6rem; font-weight: 500;
+  letter-spacing: .07em; text-transform: uppercase;
+  padding: 3px 8px;
+  background: var(--tertiary-fixed); color: var(--on-tertiary-fixed);
+}
+
+/* No results state */
+.no-results {
+  display: none;
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 64px 32px;
+}
+.no-results.visible { display: block; }
+.no-results-text {
+  font-family: var(--font-display); font-size: 1.1rem; font-weight: 500;
+  color: var(--on-surface-dim);
+}
+
+/* Researcher count badge */
+.result-count {
+  font-family: var(--font-body); font-size: .72rem; font-weight: 500;
+  color: var(--on-surface-dim); margin-left: auto; align-self: center;
+  letter-spacing: .04em;
+}
+
+/* ── IDEAS Think Tank ── */
+.ideas-stats-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: var(--gradient);
+  margin-bottom: 56px;
+}
+.ideas-stat {
+  padding: 32px 36px;
+  border-right: 1px solid rgba(255,255,255,.12);
+}
+.ideas-stat:last-child { border-right: none; }
+.ideas-stat-num {
+  font-family: var(--font-display); font-size: 2.8rem; font-weight: 700;
+  color: white; letter-spacing: -.04em; line-height: 1; margin-bottom: 6px;
+}
+.ideas-stat-label {
+  font-family: var(--font-body); font-size: .7rem; font-weight: 400;
+  color: rgba(255,255,255,.6); letter-spacing: .06em; text-transform: uppercase;
+}
+
+.ideas-layout {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 72px;
+  align-items: start;
+}
+
+.editors-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.editor-card {
+  background: var(--surface-container-lowest);
+  padding: 24px 22px;
+  box-shadow: var(--shadow-card);
+  transition: box-shadow .2s, transform .2s;
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; gap: 0;
+}
+.editor-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: var(--gradient); transform: scaleX(0); transform-origin: left; transition: transform .3s;
+}
+.editor-card:hover { box-shadow: var(--shadow-float); transform: translateY(-2px); }
+.editor-card:hover::before { transform: scaleX(1); }
+
+.editor-avatar {
+  width: 36px; height: 36px;
+  background: var(--gradient);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-size: .72rem; font-weight: 700; color: white;
+  margin-bottom: 12px;
+}
+.editor-name {
+  font-family: var(--font-display); font-size: .9rem; font-weight: 600;
+  color: var(--on-surface); letter-spacing: -.01em; margin-bottom: 4px; line-height: 1.2;
+}
+.editor-program {
+  font-family: var(--font-body); font-size: .7rem; color: var(--on-surface-dim); margin-bottom: 10px; line-height: 1.35;
+}
+.editor-li-link {
+  font-family: var(--font-body); font-size: .65rem; font-weight: 500;
+  letter-spacing: .08em; text-transform: uppercase;
+  color: var(--primary-container); text-decoration: none;
+  display: inline-flex; align-items: center; gap: 5px;
+  margin-top: auto; padding-top: 10px; border-top: 1px solid var(--outline-variant);
+  transition: opacity .2s;
+}
+.editor-li-link:hover { opacity: .7; }
+
+/* Alumni list */
+.alumni-intro {
+  font-family: var(--font-body); font-size: .875rem; line-height: 1.75;
+  color: var(--on-surface-variant); margin-bottom: 28px;
+}
+.alumni-list { display: flex; flex-direction: column; gap: 0; }
+.alumni-item {
+  display: grid; grid-template-columns: 32px 1fr; gap: 16px;
+  align-items: center; padding: 14px 0; border-top: 1px solid var(--outline-variant);
+}
+.alumni-item:last-child { border-bottom: 1px solid var(--outline-variant); }
+.alumni-initial {
+  font-family: var(--font-display); font-size: .75rem; font-weight: 700;
+  color: var(--primary-container); opacity: .5;
+}
+.alumni-name-text {
+  font-family: var(--font-display); font-size: .85rem; font-weight: 500;
+  color: var(--on-surface); letter-spacing: -.005em;
+}
+.alumni-prog {
+  font-family: var(--font-body); font-size: .7rem; color: var(--on-surface-dim); margin-top: 2px;
+}
+
+/* Responsive overrides for People */
+@media (max-width: 1100px) {
+  .core-team-grid { grid-template-columns: 1fr; }
+  .core-team-bottom { grid-template-columns: 1fr 1fr; }
+  .prof-grid { grid-template-columns: repeat(2, 1fr); }
+  .ideas-layout { grid-template-columns: 1fr; gap: 48px; }
+  .ideas-stats-strip { grid-template-columns: repeat(2, 1fr); }
+  .editors-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .core-team-bottom { grid-template-columns: 1fr; }
+  .prof-grid { grid-template-columns: repeat(2, 1fr); }
+  .ideas-stats-strip { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ GLOBAL NAV (shared) ══ -->
+<nav class="global-nav" id="global-nav">
+  <div class="nav-logo" onclick="navigate('home')">
+    <div class="nav-logo-mark">ML</div>
+    <span class="nav-wordmark">ESSEC Metalab <sub>ESSEC.EDU</sub></span>
+  </div>
+  <ul class="nav-links">
+    <li><a id="nav-home" onclick="navigate('home')" class="active" data-i18n="nav.home">Home</a></li>
+    <li><a id="nav-about" onclick="navigate('about')" data-i18n="nav.about">About</a></li>
+    <li><a id="nav-research" onclick="navigate('research')" data-i18n="nav.research">Research</a></li>
+    <li><a onclick="navigate('home')" data-i18n="nav.ideas">Ideas</a></li>
+    <li><a id="nav-people" onclick="navigate('people')" data-i18n="nav.people">People</a></li>
+    <li><a onclick="navigate('home')" data-i18n="nav.events">Events</a></li>
+  </ul>
+  <div class="lang-toggle" id="lang-toggle">
+    <button class="lang-btn active" data-lang="en" onclick="setLang('en')">EN</button>
+    <span class="lang-sep">·</span>
+    <button class="lang-btn" data-lang="fr" onclick="setLang('fr')">FR</button>
+  </div>
+  <button class="nav-cta" onclick="scrollToSection('contact')" data-i18n="nav.cta">Act Now →</button>
+</nav>
+
+
+<!-- ══════════════════════════════════════
+     PAGE: HOME
+══════════════════════════════════════ -->
+<div id="page-home" class="page active">
+
+  <!-- HERO -->
+  <section class="home-hero">
+    <div class="home-hero-left">
+      <div class="hero-ghost">AI</div>
+      <div class="hero-eyebrow" data-i18n="home.eyebrow">ESSEC Metalab · Data, Technology &amp; Society</div>
+      <h1 class="hero-title" data-i18n="home.hero.title">AUGMENTED<br>INTELLIGENCE<br>STARTS WITH<br><em>PEOPLE.</em></h1>
+      <p class="hero-desc" data-i18n="home.hero.desc">Humanities, management, and social sciences must engage with AI — not merely observe it. We bridge the gap between technical power and human wisdom.</p>
+      <div class="hero-actions">
+        <button class="btn-hero-primary" onclick="navigate('home', 'research')" data-i18n="home.hero.btn1">Explore Research →</button>
+        <button class="btn-hero-ghost" onclick="navigate('about')" data-i18n="home.hero.btn2">About Metalab</button>
+      </div>
+    </div>
+    <div class="home-hero-right">
+      <div class="manifesto-block">
+        <div class="manifesto-index">01</div>
+        <p class="manifesto-text" data-i18n="home.m1">Data and AI are changing how organizations think, decide, and organize. It's time the humanities got involved.</p>
+      </div>
+      <div class="manifesto-block">
+        <div class="manifesto-index">02</div>
+        <p class="manifesto-text" data-i18n="home.m2">The biggest obstacle to AI adoption isn't a lack of data scientists — it's a lack of leaders trained to use AI wisely.</p>
+      </div>
+      <div class="manifesto-block">
+        <div class="manifesto-index">03</div>
+        <p class="manifesto-text" data-i18n="home.m3">Augmented intelligence starts with people, not technology. The human is the variable that matters most.</p>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="hero-stat-num">25+</div><div class="hero-stat-label" data-i18n="home.stat1">Faculty</div></div>
+        <div class="hero-stat"><div class="hero-stat-num">6</div><div class="hero-stat-label" data-i18n="home.stat2">Focus Areas</div></div>
+        <div class="hero-stat"><div class="hero-stat-num">100+</div><div class="hero-stat-label" data-i18n="home.stat3">Publications</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TICKER -->
+  <div class="ticker">
+    <div class="ticker-inner">
+      <span class="ticker-item"><strong>Data &amp; AI</strong><span class="ticker-sep">·</span>Changing how organizations think, decide &amp; organize</span>
+      <span class="ticker-item"><strong>Augmented Intelligence</strong><span class="ticker-sep">·</span>Starts with people, not technology</span>
+      <span class="ticker-item"><strong>ESSEC Business School</strong><span class="ticker-sep">·</span>Where management science meets machine learning</span>
+      <span class="ticker-item"><strong>Responsible Innovation</strong><span class="ticker-sep">·</span>Ethics at the core of every research question</span>
+      <span class="ticker-item"><strong>Data &amp; AI</strong><span class="ticker-sep">·</span>Changing how organizations think, decide &amp; organize</span>
+      <span class="ticker-item"><strong>Augmented Intelligence</strong><span class="ticker-sep">·</span>Starts with people, not technology</span>
+      <span class="ticker-item"><strong>ESSEC Business School</strong><span class="ticker-sep">·</span>Where management science meets machine learning</span>
+      <span class="ticker-item"><strong>Responsible Innovation</strong><span class="ticker-sep">·</span>Ethics at the core of every research question</span>
+    </div>
+  </div>
+
+  <!-- IDEAS -->
+  <section class="section surface-low" id="research">
+    <div class="section-hd fade-up">
+      <div><span class="label-sm" style="display:block;margin-bottom:10px;" data-i18n="home.ideas.eyebrow">Latest Thinking</span><h2 class="display-md" data-i18n="home.ideas.title">Ideas &amp; Research</h2></div>
+      <a class="btn-tertiary" onclick="navigate('research','res-publications')" data-i18n="home.ideas.link">All publications →</a>
+    </div>
+    <div class="ideas-layout">
+      <div class="idea-card featured fade-up">
+        <div class="idea-feat-left">
+          <div>
+            <div class="ribbon-wrap" style="margin-bottom:24px;"><span class="ribbon">Student IDEAS</span><span class="ribbon">Luxury &amp; AI</span></div>
+            <h3 class="headline-lg" style="color:white;font-size:1.6rem;letter-spacing:-.02em;line-height:1.2;margin-bottom:20px;">Balancing Technology and Human Interaction in Luxury Hospitality</h3>
+            <p class="body-md">Can AI enhance the guest experience without compromising the irreducibly human essence of high-end service?</p>
+          </div>
+          <div class="idea-meta">Minseo Ku · Global BBA, ESSEC Business School</div>
+        </div>
+        <div class="idea-feat-right">
+          <div style="font-family:var(--font-display);font-size:5rem;font-weight:700;color:rgba(255,255,255,.1);line-height:1;letter-spacing:-.04em;user-select:none;">"</div>
+          <p style="font-family:var(--font-display);font-size:1.05rem;font-weight:500;color:rgba(255,255,255,.75);line-height:1.55;letter-spacing:-.01em;">The future of luxury is not choosing between technology and warmth — it is orchestrating both with precision.</p>
+          <a class="btn-tertiary" style="color:rgba(255,255,255,.85);border-bottom-color:rgba(255,255,255,.4);">Read paper →</a>
+        </div>
+      </div>
+      <div class="idea-card fade-up">
+        <div class="ribbon-wrap"><span class="ribbon">ESG · AI</span></div>
+        <h3 class="headline-md">Beyond the ESG Data Tsunami: Can AI Bring Structure to Sustainability Scoring?</h3>
+        <p class="body-md">The rapid expansion of ESG data and the quest for algorithmic clarity in sustainability evaluation.</p>
+        <div class="idea-meta">Hugo Jalet · Global BBA, ESSEC</div>
+      </div>
+      <div class="idea-card fade-up">
+        <div class="ribbon-wrap"><span class="ribbon">AI Safety</span></div>
+        <h3 class="headline-md">Aligning With Whom? How AI Safety Design Choices Shape — and Skew — Who Benefits</h3>
+        <p class="body-md">As AI systems embed values, whose interests are centred by design?</p>
+        <div class="idea-meta">Sofia de Trémiolles · MiM, ESSEC</div>
+      </div>
+      <div class="idea-card fade-up">
+        <div class="ribbon-wrap"><span class="ribbon">Finance</span><span class="ribbon dim">Investment</span></div>
+        <h3 class="headline-md">AI Funds vs. Human Expertise: Are We Betting on Algorithms or Falling for the Hype?</h3>
+        <p class="body-md">A critical look at whether algorithmic portfolio management delivers on its promise.</p>
+        <div class="idea-meta">Laura Doledec · MiM, ESSEC</div>
+      </div>
+      <div class="idea-card fade-up">
+        <div class="ribbon-wrap"><span class="ribbon">AGI</span><span class="ribbon dim">Future of AI</span></div>
+        <h3 class="headline-md">If Her Era Has Arrived, What Is Next? Demystifying Artificial General Intelligence</h3>
+        <p class="body-md">Probing the evolving concept of AGI and what it means for organizations and humanity.</p>
+        <div class="idea-meta">Leria Huang · MiM, ESSEC</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOCUS AREAS -->
+  <section class="section surface" id="focus">
+    <div class="section-hd fade-up">
+      <div><span class="label-sm" style="display:block;margin-bottom:10px;" data-i18n="home.focus.eyebrow">What We Study</span><h2 class="display-md" data-i18n="home.focus.title">Areas of Focus</h2></div>
+      <a class="btn-tertiary" onclick="navigate('about','focus')" data-i18n="home.focus.link">Full overview →</a>
+    </div>
+    <div class="focus-grid-home">
+      <div class="focus-card-home fade-up">
+        <span class="focus-card-ghost">01</span>
+        <div class="focus-icon"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></div>
+        <div class="focus-title">Business Data Science</div>
+        <p class="body-md">State-of-the-art economic and management research methods applied to data science and AI for efficient business decision making.</p>
+        <div class="ribbon-wrap" style="margin-top:12px;"><span class="ribbon dim">Decision Science</span><span class="ribbon dim">Predictive Analytics</span></div>
+      </div>
+      <div class="focus-card-home fade-up" style="transition-delay:.07s;">
+        <span class="focus-card-ghost">02</span>
+        <div class="focus-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+        <div class="focus-title">The Future of Work</div>
+        <p class="body-md">New forms of work, jobs, and corporate structures emerging as AI and data reshape our interactions and solutions.</p>
+        <div class="ribbon-wrap" style="margin-top:12px;"><span class="ribbon dim">New Jobs</span><span class="ribbon dim">Digital Work</span></div>
+      </div>
+      <div class="focus-card-home fade-up" style="transition-delay:.14s;">
+        <span class="focus-card-ghost">03</span>
+        <div class="focus-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <div class="focus-title">AI Governance</div>
+        <p class="body-md">Exploring how economies transform and what regulation we must put in place for ethical, understandable and efficient AI.</p>
+        <div class="ribbon-wrap" style="margin-top:12px;"><span class="ribbon dim">Regulation</span><span class="ribbon dim">Explainability</span></div>
+      </div>
+      <div class="focus-card-home fade-up" style="transition-delay:.21s;">
+        <span class="focus-card-ghost">04</span>
+        <div class="focus-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
+        <div class="focus-title">Cultural Impact of AI</div>
+        <p class="body-md">Studying evolutions in society, culture, and the arts caused by technology — ensuring fair, sustainable and inclusive dynamics.</p>
+        <div class="ribbon-wrap" style="margin-top:12px;"><span class="ribbon dim">Society</span><span class="ribbon dim">Inclusivity</span></div>
+      </div>
+      <div class="focus-card-home fade-up" style="transition-delay:.28s;">
+        <span class="focus-card-ghost">05</span>
+        <div class="focus-icon"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+        <div class="focus-title">Statistical ML</div>
+        <p class="body-md">High-dimensional statistics, robustness, fairness in learning systems, and the theoretical foundations of machine learning.</p>
+        <div class="ribbon-wrap" style="margin-top:12px;"><span class="ribbon dim">Deep Learning</span><span class="ribbon dim">Fairness</span></div>
+      </div>
+      <div class="focus-card-home fade-up" style="transition-delay:.35s;">
+        <span class="focus-card-ghost">06</span>
+        <div class="focus-icon"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+        <div class="focus-title">Digital Finance</div>
+        <p class="body-md">FinTech, platform economics, crypto-assets, sustainable finance, and the changing architecture of financial markets.</p>
+        <div class="ribbon-wrap" style="margin-top:12px;"><span class="ribbon dim">FinTech</span><span class="ribbon dim">ESG Finance</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTRIBUTORS -->
+  <section class="section surface-mid" id="people">
+    <div class="section-hd fade-up">
+      <div><span class="label-sm" style="display:block;margin-bottom:10px;" data-i18n="home.people.eyebrow">Faculty</span><h2 class="display-md" data-i18n="home.people.title">Contributors</h2></div>
+      <a class="btn-tertiary" onclick="navigate('people')" data-i18n="home.people.link">Full team →</a>
+    </div>
+    <div class="contributors-grid">
+      <div class="contributor-card fade-up"><div class="contributor-initials">AD</div><div class="contributor-name">Anastasios Dosis</div><div class="contributor-role">Assoc. Professor of Economics</div><div class="ribbon-wrap"><span class="ribbon dim">Privacy</span><span class="ribbon dim">Digital Banking</span></div></div>
+      <div class="contributor-card fade-up"><div class="contributor-initials">AB</div><div class="contributor-name">Arnaud De Bruyn</div><div class="contributor-role">Professor of Marketing</div><div class="ribbon-wrap"><span class="ribbon dim">GenAI</span><span class="ribbon dim">LSTM</span></div></div>
+      <div class="contributor-card fade-up"><div class="contributor-initials">XL</div><div class="contributor-name">Xavier Lambin</div><div class="contributor-role">Asst. Professor of Economics</div><div class="ribbon-wrap"><span class="ribbon dim">Algorithms</span><span class="ribbon dim">Regulation</span></div></div>
+      <div class="contributor-card fade-up"><div class="contributor-initials">HK</div><div class="contributor-name">Harris Kyriakou</div><div class="contributor-role">Assoc. Professor of IS</div><div class="ribbon-wrap"><span class="ribbon dim">Human-AI</span><span class="ribbon dim">Innovation</span></div></div>
+      <div class="contributor-card fade-up"><div class="contributor-initials">GL</div><div class="contributor-name">Guillaume Lecué</div><div class="contributor-role">Professor of IS</div><div class="ribbon-wrap"><span class="ribbon dim">Deep Learning</span><span class="ribbon dim">Robustness</span></div></div>
+      <div class="contributor-card fade-up"><div class="contributor-initials">JO</div><div class="contributor-name">Jan Ondrus</div><div class="contributor-role">Assoc. Professor of IS</div><div class="ribbon-wrap"><span class="ribbon dim">FinTech</span><span class="ribbon dim">Platforms</span></div></div>
+      <div class="contributor-card fade-up"><div class="contributor-initials">WS</div><div class="contributor-name">Wilfried Sand</div><div class="contributor-role">Professor of Economics</div><div class="ribbon-wrap"><span class="ribbon dim">Privacy Econ.</span><span class="ribbon dim">Data Brokers</span></div></div>
+      <div class="contributor-card fade-up"><div class="contributor-initials">IW</div><div class="contributor-name">Isabelle Wattiau</div><div class="contributor-role">Professor of IS</div><div class="ribbon-wrap"><span class="ribbon dim">Data Gov.</span><span class="ribbon dim">AI Strategy</span></div></div>
+    </div>
+  </section>
+
+  <!-- EVENTS -->
+  <section class="section surface-low" id="events">
+    <div class="section-hd fade-up">
+      <div><span class="label-sm" style="display:block;margin-bottom:10px;" data-i18n="home.events.eyebrow">Upcoming</span><h2 class="display-md" data-i18n="home.events.title">Events</h2></div>
+      <a class="btn-tertiary" data-i18n="home.events.link">Full calendar →</a>
+    </div>
+    <div class="event-item fade-up">
+      <div class="event-date-block"><span class="event-date-month">May</span><div class="event-date-day">26</div></div>
+      <div><div class="event-tag">Conference · May 26–28, 2026</div><div class="event-title-text">2026 Marketing Dynamics Conference (MDC)</div></div>
+      <div class="event-arrow">→</div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <div class="cta-band" id="contact">
+    <div>
+      <h2 class="cta-title" data-i18n="home.cta.title">Ready to engage with the future of intelligence?</h2>
+      <p class="cta-sub" data-i18n="home.cta.sub">Partner with us, join our research network, or explore open positions at Metalab.</p>
+    </div>
+    <div class="cta-actions">
+      <button class="btn-white" data-i18n="home.cta.btn1">Become a Partner</button>
+      <button class="btn-ghost-white" data-i18n="home.cta.btn2">Contact Us</button>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand-name"><div class="footer-logo-mark">ML</div>ESSEC Metalab</div>
+        <p class="footer-tagline" data-i18n="footer.tagline">For Data, Technology and Society. Because the biggest questions about AI are not technical — they are profoundly human.</p>
+        <div class="footer-socials">
+          <a href="https://twitter.com/ESSECmetalab" target="_blank" class="footer-social">Twitter / X</a>
+          <a href="https://www.linkedin.com/company/metalab-ai" target="_blank" class="footer-social">LinkedIn</a>
+        </div>
+      </div>
+      <div class="footer-col"><h4 data-i18n="footer.col.about">About</h4><ul>
+        <li><a onclick="navigate('about','principles')">Principles</a></li>
+        <li><a onclick="navigate('about','mission')">Mission</a></li>
+        <li><a onclick="navigate('about','focus')">Areas of Focus</a></li>
+        <li><a onclick="navigate('about','actions')">Actions</a></li>
+        <li><a onclick="navigate('about','cooperations')">Cooperations</a></li>
+        <li><a onclick="navigate('about','research-ab')">Research</a></li>
+      </ul></div>
+      <div class="footer-col"><h4 data-i18n="footer.col.explore">Explore</h4><ul>
+        <li><a onclick="navigate('home','research')">Ideas &amp; Publications</a></li>
+        <li><a onclick="navigate('people')">People</a></li>
+        <li><a onclick="navigate('home','events')">Events</a></li>
+        <li><a onclick="navigate('home','focus')">Focus Areas</a></li>
+      </ul></div>
+      <div class="footer-col"><h4 data-i18n="footer.col.actnow">Act Now</h4><ul>
+        <li><a>Become a Partner</a></li>
+        <li><a>Research Openings</a></li>
+        <li><a>Staff Openings</a></li>
+        <li><a>Contact Us</a></li>
+      </ul></div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy" data-i18n="footer.copy">© 2026 ESSEC Business School — Metalab for Data, Technology and Society</span>
+      <div style="display:flex;gap:24px;align-items:center;">
+        <a style="font-size:.7rem;color:rgba(255,255,255,.28);text-decoration:none;">Privacy Policy</a>
+        <a style="font-size:.7rem;color:rgba(255,255,255,.28);text-decoration:none;">Legal Notices</a>
+        <a href="https://essec.edu" target="_blank" style="font-family:var(--font-display);font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.32);text-decoration:none;">ESSEC.EDU ↗</a>
+      </div>
+    </div>
+  </footer>
+</div><!-- /page-home -->
+
+
+<!-- ══════════════════════════════════════
+     PAGE: ABOUT
+══════════════════════════════════════ -->
+<div id="page-about" class="page">
+
+  <!-- PAGE HERO -->
+  <header class="page-hero">
+    <div class="page-hero-ghost">A</div>
+    <div class="page-hero-left">
+      <div class="page-breadcrumb"><a onclick="navigate('home')" data-i18n="bc.home">Home</a><span>/</span><span data-i18n="bc.about">About</span></div>
+      <h1 class="page-hero-title" data-i18n="about.hero.title">About<br>Metalab</h1>
+      <p class="page-hero-sub" data-i18n="about.hero.sub">One of the four major axes of the ESSEC Transcend strategy — fostering interdisciplinary research and pedagogical innovation at the intersection of data, technology and society.</p>
+    </div>
+    <div class="page-hero-right">
+      <a class="hsi" onclick="scrollToSection('principles')"><span class="hsi-num">01</span><span class="hsi-label">Principles &amp; Values</span><span class="hsi-arrow">→</span></a>
+      <a class="hsi" onclick="scrollToSection('mission')"><span class="hsi-num">02</span><span class="hsi-label">Mission</span><span class="hsi-arrow">→</span></a>
+      <a class="hsi" onclick="scrollToSection('focus')"><span class="hsi-num">03</span><span class="hsi-label">Areas of Focus</span><span class="hsi-arrow">→</span></a>
+      <a class="hsi" onclick="scrollToSection('actions')"><span class="hsi-num">04</span><span class="hsi-label">Actions</span><span class="hsi-arrow">→</span></a>
+      <a class="hsi" onclick="scrollToSection('cooperations')"><span class="hsi-num">05</span><span class="hsi-label">Cooperations</span><span class="hsi-arrow">→</span></a>
+      <a class="hsi" onclick="scrollToSection('research-ab')"><span class="hsi-num">06</span><span class="hsi-label">Research</span><span class="hsi-arrow">→</span></a>
+    </div>
+  </header>
+
+  <!-- ANCHOR NAV -->
+  <nav class="anchor-nav" id="anchor-nav">
+    <a class="anchor-link active" onclick="scrollToSection('principles')" data-i18n="about.anchor.principles">Principles</a>
+    <a class="anchor-link" onclick="scrollToSection('mission')" data-i18n="about.anchor.mission">Mission</a>
+    <a class="anchor-link" onclick="scrollToSection('focus')" data-i18n="about.anchor.focus">Areas of Focus</a>
+    <a class="anchor-link" onclick="scrollToSection('actions')" data-i18n="about.anchor.actions">Actions</a>
+    <a class="anchor-link" onclick="scrollToSection('cooperations')" data-i18n="about.anchor.cooperations">Cooperations</a>
+    <a class="anchor-link" onclick="scrollToSection('research-ab')" data-i18n="about.anchor.research">Research</a>
+  </nav>
+
+  <!-- 01 PRINCIPLES -->
+  <section class="section surface-white" id="principles" style="scroll-margin-top:120px;">
+    <div class="principles-grid">
+      <div class="fade-up">
+        <span class="label-sm" style="display:block;margin-bottom:14px;color:var(--primary-container);" data-i18n="about.s1.eyebrow">01 — Principles &amp; Values</span>
+        <h2 class="display-md" style="margin-bottom:28px;" data-i18n="about.s1.title">Built on a foundation of purpose</h2>
+        <p class="body-lg" style="margin-bottom:20px;">ESSEC Business School is committed to being a business school of reference in its support of organizations and society — positively influencing the way we address the major challenges of our time.</p>
+        <p class="body-md" style="margin-bottom:20px;">We keep in step with the expectations of our students and executive education participants who seek to undertake projects that are economically viable but also inclusive, innovative, sustainable, environmentally-sound, and respectful of all stakeholders.</p>
+        <p class="body-md" style="margin-bottom:28px;">This ambition is reflected in our Transcend strategy — inspiring new forms of leadership that provide meaning and direction and have a positive impact on the world.</p>
+        <div class="strategy-badge">
+          <div><div class="strategy-badge-tag">Part of</div><div class="strategy-badge-label">ESSEC Transcend Strategy — One of Four Major Axes</div></div>
+        </div>
+        <p class="body-md" style="margin-top:28px;">The Metalab fosters interdisciplinary scientific research and pedagogical innovation, leveraged by the on-going transformations in data and AI technologies — spanning economics, management, humanities, and statistical &amp; engineering sciences.</p>
+        <div style="width:48px;height:3px;background:var(--gradient);margin-top:40px;"></div>
+      </div>
+      <div class="fade-up" style="transition-delay:.1s;">
+        <span class="label-sm" style="display:block;margin-bottom:16px;">Core orientations</span>
+        <div class="values-list">
+          <div class="value-item"><div class="value-num">01</div><div class="value-text"><strong>Open to the world</strong> and at the forefront of technology — tracking and translating scientific progress for business and society.</div></div>
+          <div class="value-item"><div class="value-num">02</div><div class="value-text"><strong>Rooted in economics, management and social sciences</strong> to serve the ethical and fair development of society through enlightened business leadership.</div></div>
+          <div class="value-item"><div class="value-num">03</div><div class="value-text"><strong>Geared towards civil society</strong> with the help of an enlightened business community — building bridges between academia and practice.</div></div>
+          <div class="value-item"><div class="value-num">04</div><div class="value-text"><strong>Combining research, education, and partner involvement</strong> to advance the ethical and fair adoption of data solutions and AI throughout business and society.</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 MISSION -->
+  <section class="section surface-low" id="mission" style="scroll-margin-top:120px;">
+    <div class="mission-layout">
+      <div class="fade-up">
+        <span class="label-sm" style="display:block;margin-bottom:14px;color:var(--primary-container);" data-i18n="about.s2.eyebrow">02 — Mission</span>
+        <h2 class="display-md" style="margin-bottom:36px;" data-i18n="about.s2.title">A clear mandate for the age of AI</h2>
+        <div class="pull-quote-block">
+          <div class="pull-quote-eyebrow">Our core belief</div>
+          <p class="pull-quote-text">The biggest obstacle to AI in business is not the lack of data scientists. It is the lack of leaders trained in AI who can transform these technologies from within.</p>
+        </div>
+      </div>
+      <div class="mission-body fade-up" style="transition-delay:.12s;">
+        <div style="padding-top:52px;">
+          <p>As General Purpose Technologies, AI and Machine Learning have begun to profoundly transform businesses and society. With new managerial models, new jobs, and fresh challenges, society increasingly calls on leaders who understand and can use disrupting technologies to serve businesses' main stakeholders.</p>
+        </div>
+        <p>Our ambition is to help businesses and society understand, leverage, and use artificial intelligence and the power of data to enable citizens, businesses, and organizations to make well-informed decisions in an ethical and fair manner.</p>
+        <div class="mission-highlight">
+          <p>ESSEC, as a leading business school, has an essential role to play — disseminating cutting-edge faculty research across accounting, economics, finance, information systems, HR, marketing, law, operations management, sociology, strategy and statistics.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 AREAS OF FOCUS -->
+  <section class="section surface" id="focus" style="scroll-margin-top:120px;">
+    <div class="fade-up" style="margin-bottom:56px;">
+      <span class="label-sm" style="display:block;margin-bottom:14px;color:var(--primary-container);" data-i18n="about.s3.eyebrow">03 — Areas of Focus</span>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:end;">
+        <h2 class="display-md" data-i18n="about.s3.title">Where science meets society</h2>
+        <p class="body-md">The Metalab explores issues positioned at the interface of science, technology, management and society — reflecting on the cultural and human impacts of technological transformation.</p>
+      </div>
+      <div style="width:48px;height:3px;background:var(--gradient);margin-top:28px;"></div>
+    </div>
+    <div class="focus-grid-about">
+      <div class="focus-card-about fade-up">
+        <span class="focus-card-ghost">01</span>
+        <div class="focus-icon"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></div>
+        <div class="focus-title">Business Data Science</div>
+        <p class="body-md">Using state-of-the-art knowledge in economic and management research to develop methods and applications of data science and AI that ensure adequate and efficient business decision making.</p>
+        <div class="ribbon-wrap"><span class="ribbon">Decision Science</span><span class="ribbon dim">Predictive Analytics</span><span class="ribbon dim">Causal Inference</span></div>
+      </div>
+      <div class="focus-card-about fade-up" style="transition-delay:.08s;">
+        <span class="focus-card-ghost">02</span>
+        <div class="focus-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+        <div class="focus-title">The Future of Work</div>
+        <p class="body-md">Researching the new forms of work, types of jobs, and corporate structures that will emerge as AI, data and technology reshape our interactions and offer new solutions.</p>
+        <div class="ribbon-wrap"><span class="ribbon">New Jobs</span><span class="ribbon dim">Digital Work</span><span class="ribbon dim">Organization Design</span></div>
+      </div>
+      <div class="focus-card-about fade-up" style="transition-delay:.16s;">
+        <span class="focus-card-ghost">03</span>
+        <div class="focus-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <div class="focus-title">AI Governance</div>
+        <p class="body-md">Exploring how the economy transforms and what regulation and policies we must put in place to ensure AI develops in an ethical, understandable, and efficient manner.</p>
+        <div class="ribbon-wrap"><span class="ribbon">Regulation</span><span class="ribbon dim">Algorithmic Policy</span><span class="ribbon dim">Explainability</span></div>
+      </div>
+      <div class="focus-card-about fade-up" style="transition-delay:.24s;">
+        <span class="focus-card-ghost">04</span>
+        <div class="focus-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
+        <div class="focus-title">Cultural Impact of AI &amp; Technology</div>
+        <p class="body-md">Studying the evolutions in society, culture, and the arts caused by technology — and the methods to ensure fair, sustainable and inclusive dynamics in a transformed world.</p>
+        <div class="ribbon-wrap"><span class="ribbon">Society &amp; Culture</span><span class="ribbon dim">Inclusivity</span><span class="ribbon dim">Sustainability</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 ACTIONS -->
+  <section class="section surface-mid" id="actions" style="scroll-margin-top:120px;">
+    <div class="actions-layout">
+      <div class="fade-up">
+        <span class="label-sm" style="display:block;margin-bottom:14px;color:var(--primary-container);" data-i18n="about.s4.eyebrow">04 — Actions</span>
+        <h2 class="display-md" style="margin-bottom:32px;" data-i18n="about.s4.title">How we act on our research</h2>
+        <p class="body-md" style="margin-bottom:16px;">With its industry and public partners, the Metalab produces and takes part in impactful research projects, develops innovative educational programs, and animates the public conversation about the adoption of data and AI technologies.</p>
+        <p class="body-md" style="margin-bottom:32px;">One of Metalab's first missions is to disseminate relevant content across multiple formats — reaching practitioners, academics, and the public alike.</p>
+        <span class="label-sm" style="display:block;margin-bottom:4px;">Our productions</span>
+        <div class="production-list">
+          <div class="production-item"><div class="prod-index">01</div><div class="prod-label">Academic research papers</div></div>
+          <div class="production-item"><div class="prod-index">02</div><div class="prod-label">Public conferences at the confluence of academic and practitioners' worlds</div></div>
+          <div class="production-item"><div class="prod-index">03</div><div class="prod-label">Student articles, blogs, podcasts and videos</div></div>
+          <div class="production-item"><div class="prod-index">04</div><div class="prod-label">Position and opinion papers on specific topics</div></div>
+          <div class="production-item"><div class="prod-index">05</div><div class="prod-label">Guest and curated content from external experts</div></div>
+          <div class="production-item"><div class="prod-index">06</div><div class="prod-label">Content co-developed with strategic partners</div></div>
+          <div class="production-item"><div class="prod-index">07</div><div class="prod-label">Research projects with international organizations — including the OECD</div></div>
+        </div>
+      </div>
+      <div class="fade-up" style="transition-delay:.12s;display:flex;flex-direction:column;gap:20px;padding-top:56px;">
+        <div style="background:var(--gradient);padding:52px 44px;position:relative;overflow:hidden;">
+          <div style="font-family:var(--font-body);font-size:.65rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:20px;">Reach</div>
+          <div style="font-family:var(--font-display);font-size:5rem;font-weight:700;color:#fff;line-height:1;letter-spacing:-.05em;margin-bottom:8px;">7</div>
+          <div style="font-family:var(--font-display);font-size:1.1rem;font-weight:600;color:rgba(255,255,255,.85);margin-bottom:12px;">Formats of impact</div>
+          <div style="font-family:var(--font-body);font-size:.85rem;color:rgba(255,255,255,.6);line-height:1.7;">From peer-reviewed research to student podcasts — Metalab productions meet audiences where they are.</div>
+          <div style="font-family:var(--font-display);font-size:12rem;font-weight:700;color:rgba(255,255,255,.04);position:absolute;bottom:-40px;right:-20px;line-height:1;letter-spacing:-.06em;pointer-events:none;">7</div>
+        </div>
+        <div style="background:var(--surface-container-lowest);box-shadow:var(--shadow-card);padding:28px 32px;border-left:4px solid var(--primary-container);">
+          <span class="label-sm" style="color:var(--primary-container);display:block;margin-bottom:10px;">International Partner</span>
+          <div style="font-family:var(--font-display);font-size:1.1rem;font-weight:600;color:var(--on-surface);margin-bottom:8px;">OECD Collaboration</div>
+          <p class="body-md">Metalab contributes research and expertise to international organizations, bringing ESSEC's academic rigor to global policy debates.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 COOPERATIONS -->
+  <section class="section surface-white" id="cooperations" style="scroll-margin-top:120px;">
+    <div class="fade-up" style="margin-bottom:56px;">
+      <span class="label-sm" style="display:block;margin-bottom:14px;color:var(--primary-container);" data-i18n="about.s5.eyebrow">05 — Cooperations</span>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:end;">
+        <h2 class="display-md" data-i18n="about.s5.title">Alliances that advance the mission</h2>
+        <p class="body-md">Metalab faculty and practitioners are engaged in multiple collaborations aimed at advancing an effective and fair adoption of data science and AI — across industry, public institutions, and academia.</p>
+      </div>
+      <div style="width:48px;height:3px;background:var(--gradient);margin-top:28px;"></div>
+    </div>
+    <div class="coop-intro-grid fade-up">
+      <div>
+        <span class="label-sm" style="display:block;margin-bottom:20px;">Types of cooperation</span>
+        <div>
+          <div class="coop-type-item"><div class="coop-type-label">Strategic Alliances</div><div class="coop-type-desc">Thematic research and education programs, supported by industry partners over the long term.</div></div>
+          <div class="coop-type-item"><div class="coop-type-label">Public &amp; International Organizations</div><div class="coop-type-desc">Cooperation in support of the advancement of Metalab missions — including OECD-level engagement.</div></div>
+          <div class="coop-type-item"><div class="coop-type-label">Academic Chairs</div><div class="coop-type-desc">Research partnerships on specific issues such as Ethics &amp; AI, Green AI, and algorithmic governance — co-developed with leading institutions.</div></div>
+        </div>
+      </div>
+      <div>
+        <span class="label-sm" style="display:block;margin-bottom:20px;">Current alliance topics</span>
+        <div class="ribbon-wrap" style="margin-bottom:32px;">
+          <span class="ribbon">Ethics of AI</span><span class="ribbon">ML Robustness</span><span class="ribbon dim">AI Governance</span><span class="ribbon dim">Algorithmic Acceptability</span><span class="ribbon dim">Data Science in Financial Markets</span><span class="ribbon dim">Green AI</span>
+        </div>
+        <p class="body-md">Some of our current alliances cover the topics of ethical development of AI technologies and the efficient use of data science in financial markets — translating academic insights into business practice.</p>
+      </div>
+    </div>
+    <div class="partner-cards fade-up" style="transition-delay:.1s;">
+      <div class="partner-card">
+        <div class="partner-name">onepoint</div>
+        <div class="partner-desc">Through a strategic partnership focused on the ethics of artificial intelligence, onepoint and Metalab explore the governance, accountability, and human dimensions of AI systems deployed at scale.</div>
+        <div class="ribbon-wrap"><span class="ribbon">Ethics of AI</span><span class="ribbon dim">Governance</span><span class="ribbon dim">Accountability</span></div>
+      </div>
+      <div class="partner-card">
+        <div class="partner-name">BNP Paribas</div>
+        <div class="partner-desc">A research partnership focusing on the robustness of machine learning models and the challenges associated with their governance and acceptability to collaborators in financial institutions.</div>
+        <div class="ribbon-wrap"><span class="ribbon">ML Robustness</span><span class="ribbon dim">Model Governance</span><span class="ribbon dim">Financial AI</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 RESEARCH -->
+  <section class="section surface-low" id="research-ab" style="scroll-margin-top:120px;">
+    <div class="fade-up" style="margin-bottom:56px;">
+      <span class="label-sm" style="display:block;margin-bottom:14px;color:var(--primary-container);" data-i18n="about.s6.eyebrow">06 — Research</span>
+      <h2 class="display-md" data-i18n="about.s6.title">Social sciences at the core of scientific progress</h2>
+      <div style="width:48px;height:3px;background:var(--gradient);margin-top:20px;"></div>
+    </div>
+    <div class="research-layout">
+      <div class="research-body fade-up">
+        <p>Involving prominent ESSEC research faculty in domains as diverse as economics &amp; management, the humanities, and statistical &amp; engineering sciences, the Metalab acts as a catalyst and funding arm for cutting-edge research aligned with our mission.</p>
+        <p>Social, Economic and Management Sciences have long studied, modeled and predicted human behaviors — with specific attention to the context they operate in. <strong>As opposed to the laws of physics, those of humans do not obey deterministic rules.</strong></p>
+        <p>Humans interact strategically. Their preferences change. Their behavior evolves over time, often displaying puzzling and seemingly irrational patterns. Business activity involves many individuals interacting simultaneously — where traditional experimental techniques can't be applied to identify causal relationships.</p>
+        <p>Through academic research, ESSEC's 160 Research Professors improve society's understanding of the profound transformations caused by scientific advancement. Social, economic and management sciences play a key role in fostering both scientific and human progress.</p>
+        <div>
+          <span class="label-sm" style="display:block;margin-bottom:14px;">Disciplines involved</span>
+          <div class="discipline-cloud">
+            <span class="ribbon">Economics</span><span class="ribbon">Finance</span><span class="ribbon">Information Systems</span><span class="ribbon dim">Accounting</span><span class="ribbon dim">Marketing</span><span class="ribbon dim">Human Resources</span><span class="ribbon dim">Law</span><span class="ribbon dim">Operations Management</span><span class="ribbon dim">Sociology</span><span class="ribbon dim">Strategy</span><span class="ribbon dim">Statistics</span>
+          </div>
+        </div>
+      </div>
+      <div class="research-stat-stack fade-up" style="transition-delay:.12s;">
+        <div class="research-stat-card"><div class="rs-num">160</div><div class="rs-label">Research Professors at ESSEC</div><div class="rs-desc">Spanning an exceptionally wide range of disciplines — from quantitative finance to cultural sociology — all contributing to a shared understanding of AI's transformative impact.</div></div>
+        <div class="research-stat-card"><div class="rs-num">11</div><div class="rs-label">Academic Disciplines</div><div class="rs-desc">The breadth of ESSEC's research departments gives Metalab a uniquely interdisciplinary perspective on the human dimensions of data and AI.</div></div>
+        <div class="research-stat-card"><div class="rs-num">∞</div><div class="rs-label">Questions still open</div><div class="rs-desc">The nature of human systems — strategic, evolving, irrational — means the research agenda is always expanding. That is precisely the point.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <div class="cta-band">
+    <div>
+      <h2 class="cta-title" data-i18n="about.cta.title">Ready to engage with Metalab?</h2>
+      <p class="cta-sub" data-i18n="about.cta.sub">Partner with us, open a research chair, or join the conversation about AI's role in business and society.</p>
+    </div>
+    <div class="cta-actions">
+      <button class="btn-white" data-i18n="home.cta.btn1">Become a Partner</button>
+      <button class="btn-ghost-white" data-i18n="home.cta.btn2">Contact Us</button>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand-name"><div class="footer-logo-mark">ML</div>ESSEC Metalab</div>
+        <p class="footer-tagline" data-i18n="footer.tagline">For Data, Technology and Society. Because the biggest questions about AI are not technical — they are profoundly human.</p>
+        <div class="footer-socials">
+          <a href="https://twitter.com/ESSECmetalab" target="_blank" class="footer-social">Twitter / X</a>
+          <a href="https://www.linkedin.com/company/metalab-ai" target="_blank" class="footer-social">LinkedIn</a>
+        </div>
+      </div>
+      <div class="footer-col"><h4 data-i18n="footer.col.about">About</h4><ul>
+        <li><a onclick="scrollToSection('principles')">Principles</a></li>
+        <li><a onclick="scrollToSection('mission')">Mission</a></li>
+        <li><a onclick="scrollToSection('focus')">Areas of Focus</a></li>
+        <li><a onclick="scrollToSection('actions')">Actions</a></li>
+        <li><a onclick="scrollToSection('cooperations')">Cooperations</a></li>
+        <li><a onclick="scrollToSection('research-ab')">Research</a></li>
+      </ul></div>
+      <div class="footer-col"><h4 data-i18n="footer.col.explore">Explore</h4><ul>
+        <li><a onclick="navigate('home','research')">Ideas &amp; Publications</a></li>
+        <li><a onclick="navigate('people')">People</a></li>
+        <li><a onclick="navigate('home','events')">Events</a></li>
+      </ul></div>
+      <div class="footer-col"><h4 data-i18n="footer.col.actnow">Act Now</h4><ul>
+        <li><a>Become a Partner</a></li>
+        <li><a>Research Openings</a></li>
+        <li><a>Staff Openings</a></li>
+        <li><a>Contact Us</a></li>
+      </ul></div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy" data-i18n="footer.copy">© 2026 ESSEC Business School — Metalab for Data, Technology and Society</span>
+      <div style="display:flex;gap:24px;align-items:center;">
+        <a style="font-size:.7rem;color:rgba(255,255,255,.28);text-decoration:none;">Privacy Policy</a>
+        <a style="font-size:.7rem;color:rgba(255,255,255,.28);text-decoration:none;">Legal Notices</a>
+        <a href="https://essec.edu" target="_blank" style="font-family:var(--font-display);font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.32);text-decoration:none;">ESSEC.EDU ↗</a>
+      </div>
+    </div>
+  </footer>
+</div><!-- /page-about -->
+
+
+<!-- ══════════════════════════════════════
+     PAGE: RESEARCH
+══════════════════════════════════════ -->
+<div id="page-research" class="page">
+
+  <!-- PAGE HERO -->
+  <header class="page-hero">
+    <div class="page-hero-ghost">R</div>
+    <div class="page-hero-left">
+      <div class="page-breadcrumb"><a onclick="navigate('home')" data-i18n="bc.home">Home</a><span>/</span><span data-i18n="bc.research">Research</span></div>
+      <h1 class="page-hero-title" data-i18n="research.hero.title">Expanding<br>Scientific<br>Knowledge</h1>
+      <p class="page-hero-sub" data-i18n="research.hero.sub">ESSEC's approach to AI, data science, and technology reflects our tradition of research excellence — across economics, management, law, and the social sciences.</p>
+    </div>
+    <div class="page-hero-right">
+      <a class="hsi" onclick="scrollToSection('res-clusters')"><span class="hsi-num">01</span><span class="hsi-label">Research Clusters</span><span class="hsi-arrow">→</span></a>
+      <a class="hsi" onclick="scrollToSection('res-method')"><span class="hsi-num">02</span><span class="hsi-label">Methodology</span><span class="hsi-arrow">→</span></a>
+      <a class="hsi" onclick="scrollToSection('res-publications')"><span class="hsi-num">03</span><span class="hsi-label">Publications</span><span class="hsi-arrow">→</span></a>
+      <a class="hsi" onclick="scrollToSection('res-collab')"><span class="hsi-num">04</span><span class="hsi-label">Collaborate</span><span class="hsi-arrow">→</span></a>
+    </div>
+  </header>
+
+  <!-- ANCHOR NAV -->
+  <nav class="anchor-nav" id="res-anchor-nav">
+    <a class="anchor-link active" onclick="scrollToSection('res-clusters')" data-i18n="research.anchor.clusters">Clusters</a>
+    <a class="anchor-link" onclick="scrollToSection('res-method')" data-i18n="research.anchor.method">Methodology</a>
+    <a class="anchor-link" onclick="scrollToSection('res-publications')" data-i18n="research.anchor.pubs">Publications</a>
+    <a class="anchor-link" onclick="scrollToSection('res-collab')" data-i18n="research.anchor.collab">Collaborate</a>
+  </nav>
+
+  <!-- ── 01 RESEARCH CLUSTERS ── -->
+  <section class="section surface-white" id="res-clusters" style="scroll-margin-top:120px;">
+    <div class="fade-up" style="margin-bottom:48px;">
+      <span class="label-sm" style="display:block;margin-bottom:14px;color:var(--primary-container);" data-i18n="research.s1.eyebrow">01 — Research Clusters</span>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:end;">
+        <h2 class="display-md" data-i18n="research.s1.title">Four lenses on the same question</h2>
+        <p class="body-md">Every cluster asks a variation of the same thing: how does technology change human systems — and how should human systems respond? Click a cluster to filter publications below.</p>
+      </div>
+      <div style="width:48px;height:3px;background:var(--gradient);margin-top:28px;"></div>
+    </div>
+
+    <div class="cluster-cards">
+
+      <div class="cluster-card fade-up" data-cluster="workbusiness" onclick="selectCluster(this,'workbusiness')">
+        <span class="cluster-num">01</span>
+        <div class="cluster-icon">
+          <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="0"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        </div>
+        <div class="cluster-name">Workplace &amp; Business Models</div>
+        <p class="cluster-desc">How AI reshapes organizations from the inside — new work structures, emerging managerial roles, platform dynamics, and the transformation of corporate decision-making. Research spans digital work settings, online labour markets, innovation strategy, and agile methodology.</p>
+        <div class="ribbon-wrap"><span class="ribbon dim">Future of Work</span><span class="ribbon dim">Platform Orgs</span><span class="ribbon dim">Agile</span><span class="ribbon dim">Innovation Strategy</span></div>
+        <div class="cluster-paper-count" id="count-workbusiness">— publications</div>
+      </div>
+
+      <div class="cluster-card fade-up" style="transition-delay:.08s;" data-cluster="datascience" onclick="selectCluster(this,'datascience')">
+        <span class="cluster-num">02</span>
+        <div class="cluster-icon">
+          <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <div class="cluster-name">AI &amp; Business Data Science</div>
+        <p class="cluster-desc">Statistical and machine learning methods applied to real business problems — volatility forecasting, causal panel models, latent variable estimation, and probabilistic prediction of market events. Where mathematical rigour meets managerial relevance.</p>
+        <div class="ribbon-wrap"><span class="ribbon dim">ML Methods</span><span class="ribbon dim">Forecasting</span><span class="ribbon dim">Causal Inference</span><span class="ribbon dim">Econometrics</span></div>
+        <div class="cluster-paper-count" id="count-datascience">— publications</div>
+      </div>
+
+      <div class="cluster-card fade-up" style="transition-delay:.16s;" data-cluster="policy" onclick="selectCluster(this,'policy')">
+        <span class="cluster-num">03</span>
+        <div class="cluster-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div class="cluster-name">AI Policy &amp; Regulation</div>
+        <p class="cluster-desc">The governance of intelligent systems — algorithmic regulation, explainability requirements, data ownership, antitrust in digital markets, and the institutional design of AI oversight. Who decides what AI is allowed to do, and how?</p>
+        <div class="ribbon-wrap"><span class="ribbon dim">Regulation</span><span class="ribbon dim">Governance</span><span class="ribbon dim">Privacy</span><span class="ribbon dim">Antitrust</span></div>
+        <div class="cluster-paper-count" id="count-policy">— publications</div>
+      </div>
+
+      <div class="cluster-card fade-up" style="transition-delay:.24s;" data-cluster="culturesustain" onclick="selectCluster(this,'culturesustain')">
+        <span class="cluster-num">04</span>
+        <div class="cluster-icon">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        </div>
+        <div class="cluster-name">Culture &amp; Sustainability</div>
+        <p class="cluster-desc">Technology's impact on society, culture, and the environment — ESG scoring, sustainable finance, ecolabels, and how AI is changing cultural production and social norms. Research that keeps the human and the planetary in view.</p>
+        <div class="ribbon-wrap"><span class="ribbon dim">ESG</span><span class="ribbon dim">Sustainable Finance</span><span class="ribbon dim">Cultural Impact</span><span class="ribbon dim">Society</span></div>
+        <div class="cluster-paper-count" id="count-culturesustain">— publications</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── 02 METHODOLOGY ── -->
+  <section class="section surface-mid" id="res-method" style="scroll-margin-top:120px;">
+    <div class="fade-up" style="margin-bottom:48px;">
+      <span class="label-sm" style="display:block;margin-bottom:14px;color:var(--primary-container);" data-i18n="research.s2.eyebrow">02 — Methodology</span>
+      <h2 class="display-md" data-i18n="research.s2.title">How we research</h2>
+      <div style="width:48px;height:3px;background:var(--gradient);margin-top:20px;"></div>
+    </div>
+
+    <div class="methodology-strip fade-up">
+      <div class="method-block">
+        <div class="method-num">160</div>
+        <div class="method-title">Research Professors</div>
+        <p class="method-desc">ESSEC's faculty spans accounting, economics, finance, information systems, law, marketing, operations, sociology and statistics — giving Metalab an unmatched interdisciplinary depth.</p>
+      </div>
+      <div class="method-block">
+        <div class="method-num">∞</div>
+        <div class="method-title">Disciplines in dialogue</div>
+        <p class="method-desc">Social, economic and management sciences have long modelled human behaviour with attention to context. Unlike the laws of physics, human laws are strategic, adaptive, and irreducibly complex — which is exactly why they need dedicated study.</p>
+      </div>
+      <div class="method-block">
+        <div class="method-num">4</div>
+        <div class="method-title">Research clusters</div>
+        <p class="method-desc">Four focused clusters ensure research coherence without narrowness — each addressing a distinct dimension of the AI-society interface, while sharing a common commitment to rigour, relevance, and impact.</p>
+      </div>
+    </div>
+
+    <!-- Pull quote -->
+    <div class="fade-up" style="margin-top:20px;background:var(--gradient);padding:56px 56px;position:relative;overflow:hidden;">
+      <div style="font-family:var(--font-display);font-size:12rem;font-weight:700;color:rgba(255,255,255,.05);position:absolute;right:-20px;bottom:-50px;line-height:1;letter-spacing:-.06em;pointer-events:none;">"</div>
+      <div style="font-family:var(--font-body);font-size:.65rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:20px;">The ESSEC research philosophy</div>
+      <p style="font-family:var(--font-display);font-size:clamp(1.2rem,2.2vw,1.75rem);font-weight:600;color:white;line-height:1.45;letter-spacing:-.02em;max-width:780px;">Social, economic and management sciences play a key role in fostering scientific and human progress — not in spite of human complexity, but because of it.</p>
+    </div>
+  </section>
+
+  <!-- ── 03 PUBLICATIONS ── -->
+  <section class="section surface-low" id="res-publications" style="scroll-margin-top:120px;">
+    <div class="fade-up" style="margin-bottom:40px;">
+      <span class="label-sm" style="display:block;margin-bottom:14px;color:var(--primary-container);" data-i18n="research.s3.eyebrow">03 — Publications</span>
+      <div style="display:grid;grid-template-columns:1fr auto;align-items:end;gap:24px;">
+        <h2 class="display-md" data-i18n="research.s3.title">Latest papers</h2>
+        <a onclick="navigate('home')" style="font-family:var(--font-display);font-size:.875rem;font-weight:500;color:var(--primary-container);text-decoration:none;border-bottom:2px solid var(--primary-container);padding-bottom:4px;cursor:pointer;margin-bottom:6px;">Full archive →</a>
+      </div>
+      <div style="width:48px;height:3px;background:var(--gradient);margin-top:20px;"></div>
+    </div>
+
+    <!-- Featured paper -->
+    <div class="featured-paper fade-up" id="featured-paper">
+      <div>
+        <div class="fp-eyebrow">Featured Publication · AI &amp; Business Data Science</div>
+        <h3 class="fp-title">Multivariate Volatility Forecasts for Stock Market Indices</h3>
+        <p class="fp-abstract">This study forecasts realized variance for major international stock market indices, incorporating jump, continuous, and option-implied variance components — combining the power of high-frequency financial data with machine learning to improve predictive accuracy across global markets.</p>
+        <div class="fp-meta">
+          <span class="fp-cluster-pill">AI &amp; Business Data Science</span>
+          <span class="fp-cluster-pill" style="background:rgba(255,255,255,.08);">Article</span>
+          <a class="fp-read">Read paper →</a>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;gap:16px;flex-shrink:0;">
+        <div style="text-align:right;">
+          <div style="font-family:var(--font-display);font-size:4rem;font-weight:700;color:rgba(255,255,255,.15);line-height:1;letter-spacing:-.04em;">01</div>
+          <div style="font-family:var(--font-body);font-size:.65rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.35);">of 8 papers</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter bar -->
+    <div class="cluster-filter-bar fade-up">
+      <input type="text" class="pub-search" id="pub-search" data-i18n-ph="research.search.placeholder" placeholder="Search publications…" oninput="filterPubs()">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="cluster-chip active" data-cluster="all" onclick="setPubCluster(this)" data-i18n="research.filter.all">All clusters</button>
+        <button class="cluster-chip" data-cluster="workbusiness" onclick="setPubCluster(this)">Workplace &amp; Business</button>
+        <button class="cluster-chip" data-cluster="datascience" onclick="setPubCluster(this)">Data Science</button>
+        <button class="cluster-chip" data-cluster="policy" onclick="setPubCluster(this)">Policy &amp; Regulation</button>
+        <button class="cluster-chip" data-cluster="culturesustain" onclick="setPubCluster(this)">Culture &amp; Sustainability</button>
+      </div>
+      <span class="pub-count" id="pub-count">8 publications</span>
+    </div>
+
+    <!-- Publication list -->
+    <div class="pub-list fade-up" id="pub-list">
+      <div class="no-pubs" id="no-pubs"><div class="no-pubs-text">No publications match your filter.</div></div>
+    </div>
+  </section>
+
+  <!-- ── 04 COLLABORATE ── -->
+  <section class="section surface-white" id="res-collab" style="scroll-margin-top:120px;">
+    <div class="fade-up" style="margin-bottom:56px;">
+      <span class="label-sm" style="display:block;margin-bottom:14px;color:var(--primary-container);" data-i18n="research.s4.eyebrow">04 — Collaborate</span>
+      <h2 class="display-md" data-i18n="research.s4.title">Research is a contact sport</h2>
+      <div style="width:48px;height:3px;background:var(--gradient);margin-top:20px;"></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;" class="fade-up">
+
+      <div style="background:var(--surface-container-lowest);box-shadow:var(--shadow-card);padding:44px 36px;position:relative;overflow:hidden;">
+        <div style="font-family:var(--font-display);font-size:6rem;font-weight:700;color:rgba(0,80,250,.05);position:absolute;bottom:-16px;right:16px;line-height:1;letter-spacing:-.05em;pointer-events:none;">P</div>
+        <div class="focus-icon" style="margin-bottom:24px;">
+          <svg viewBox="0 0 24 24" style="width:22px;height:22px;stroke:white;fill:none;stroke-width:1.7;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <div style="font-family:var(--font-display);font-size:1.15rem;font-weight:700;color:var(--on-surface);letter-spacing:-.015em;margin-bottom:12px;">Research Partnerships</div>
+        <p style="font-family:var(--font-body);font-size:.85rem;line-height:1.75;color:var(--on-surface-variant);margin-bottom:24px;">Co-develop research projects with Metalab faculty. We work with companies, public institutions, and international bodies on live data challenges.</p>
+        <button onclick="navigate('about','cooperations')" style="font-family:var(--font-display);font-size:.8rem;font-weight:600;color:var(--primary-container);background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;gap:8px;">Learn more →</button>
+      </div>
+
+      <div style="background:var(--surface-container-lowest);box-shadow:var(--shadow-card);padding:44px 36px;position:relative;overflow:hidden;">
+        <div style="font-family:var(--font-display);font-size:6rem;font-weight:700;color:rgba(0,80,250,.05);position:absolute;bottom:-16px;right:16px;line-height:1;letter-spacing:-.05em;pointer-events:none;">C</div>
+        <div class="focus-icon" style="margin-bottom:24px;">
+          <svg viewBox="0 0 24 24" style="width:22px;height:22px;stroke:white;fill:none;stroke-width:1.7;"><rect x="3" y="3" width="18" height="18" rx="0"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg>
+        </div>
+        <div style="font-family:var(--font-display);font-size:1.15rem;font-weight:700;color:var(--on-surface);letter-spacing:-.015em;margin-bottom:12px;">Research Chairs</div>
+        <p style="font-family:var(--font-body);font-size:.85rem;line-height:1.75;color:var(--on-surface-variant);margin-bottom:24px;">Fund a dedicated research chair on a strategic theme — Ethics &amp; AI, Green AI, Financial AI. Partner with the lab on a multi-year research agenda.</p>
+        <button onclick="navigate('home')" style="font-family:var(--font-display);font-size:.8rem;font-weight:600;color:var(--primary-container);background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;gap:8px;">Explore chairs →</button>
+      </div>
+
+      <div style="background:var(--surface-container-lowest);box-shadow:var(--shadow-card);padding:44px 36px;position:relative;overflow:hidden;">
+        <div style="font-family:var(--font-display);font-size:6rem;font-weight:700;color:rgba(0,80,250,.05);position:absolute;bottom:-16px;right:16px;line-height:1;letter-spacing:-.05em;pointer-events:none;">O</div>
+        <div class="focus-icon" style="margin-bottom:24px;">
+          <svg viewBox="0 0 24 24" style="width:22px;height:22px;stroke:white;fill:none;stroke-width:1.7;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <div style="font-family:var(--font-display);font-size:1.15rem;font-weight:700;color:var(--on-surface);letter-spacing:-.015em;margin-bottom:12px;">Research Openings</div>
+        <p style="font-family:var(--font-body);font-size:.85rem;line-height:1.75;color:var(--on-surface-variant);margin-bottom:24px;">We regularly recruit post-doctoral researchers, research engineers, and visiting scholars to contribute to our active projects across all four clusters.</p>
+        <button onclick="navigate('home')" style="font-family:var(--font-display);font-size:.8rem;font-weight:600;color:var(--primary-container);background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;gap:8px;">View openings →</button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <div class="cta-band">
+    <div>
+      <h2 class="cta-title" data-i18n="research.cta.title">Have a research question worth answering?</h2>
+      <p class="cta-sub" data-i18n="research.cta.sub">Reach out to discuss a joint research project, a data challenge, or a chair programme with Metalab faculty.</p>
+    </div>
+    <div class="cta-actions">
+      <button class="btn-white" onclick="navigate('home')">Contact Us</button>
+      <button class="btn-ghost-white" onclick="navigate('people')">Meet the Researchers</button>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand-name"><div class="footer-logo-mark">ML</div>ESSEC Metalab</div>
+        <p class="footer-tagline" data-i18n="footer.tagline">For Data, Technology and Society. Because the biggest questions about AI are not technical — they are profoundly human.</p>
+        <div class="footer-socials">
+          <a href="https://twitter.com/ESSECmetalab" target="_blank" class="footer-social">Twitter / X</a>
+          <a href="https://www.linkedin.com/company/metalab-ai" target="_blank" class="footer-social">LinkedIn</a>
+        </div>
+      </div>
+      <div class="footer-col"><h4 data-i18n="footer.col.research">Research</h4><ul>
+        <li><a onclick="scrollToSection('res-clusters')">Clusters</a></li>
+        <li><a onclick="scrollToSection('res-method')">Methodology</a></li>
+        <li><a onclick="scrollToSection('res-publications')">Publications</a></li>
+        <li><a onclick="scrollToSection('res-collab')">Collaborate</a></li>
+      </ul></div>
+      <div class="footer-col"><h4 data-i18n="footer.col.explore">Explore</h4><ul>
+        <li><a onclick="navigate('about')">About Metalab</a></li>
+        <li><a onclick="navigate('people')">People</a></li>
+        <li><a onclick="navigate('home','events')">Events</a></li>
+      </ul></div>
+      <div class="footer-col"><h4 data-i18n="footer.col.actnow">Act Now</h4><ul>
+        <li><a>Become a Partner</a></li>
+        <li><a>Research Openings</a></li>
+        <li><a>Staff Openings</a></li>
+        <li><a>Contact Us</a></li>
+      </ul></div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy" data-i18n="footer.copy">© 2026 ESSEC Business School — Metalab for Data, Technology and Society</span>
+      <div style="display:flex;gap:24px;align-items:center;">
+        <a style="font-size:.7rem;color:rgba(255,255,255,.28);text-decoration:none;">Privacy Policy</a>
+        <a style="font-size:.7rem;color:rgba(255,255,255,.28);text-decoration:none;">Legal Notices</a>
+        <a href="https://essec.edu" target="_blank" style="font-family:var(--font-display);font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.32);text-decoration:none;">ESSEC.EDU ↗</a>
+      </div>
+    </div>
+  </footer>
+</div><!-- /page-research -->
+
+<!-- ══════════════════════════════════════
+     PAGE: PEOPLE
+══════════════════════════════════════ -->
+<div id="page-people" class="page">
+
+  <!-- PAGE HERO -->
+  <header class="page-hero">
+    <div class="page-hero-ghost">P</div>
+    <div class="page-hero-left">
+      <div class="page-breadcrumb"><a onclick="navigate('home')" data-i18n="bc.home">Home</a><span>/</span><span data-i18n="bc.people">People</span></div>
+      <h1 class="page-hero-title" data-i18n="people.hero.title">The<br>People</h1>
+      <p class="page-hero-sub" data-i18n="people.hero.sub">Five core team members. Sixty-five research faculty across seven departments. Eleven student editors and forty analysts driving the IDEAS Think Tank.</p>
+    </div>
+    <div class="page-hero-right">
+      <a class="hsi" onclick="scrollToSection('ppl-team')"><span class="hsi-num">01</span><span class="hsi-label">Core Team</span><span class="hsi-arrow">→</span></a>
+      <a class="hsi" onclick="scrollToSection('ppl-researchers')"><span class="hsi-num">02</span><span class="hsi-label">Researchers</span><span class="hsi-arrow">→</span></a>
+      <a class="hsi" onclick="scrollToSection('ppl-ideas')"><span class="hsi-num">03</span><span class="hsi-label">IDEAS Think Tank</span><span class="hsi-arrow">→</span></a>
+    </div>
+  </header>
+
+  <!-- ANCHOR NAV -->
+  <nav class="anchor-nav" id="ppl-anchor-nav">
+    <a class="anchor-link active" onclick="scrollToSection('ppl-team')" data-i18n="people.anchor.team">Core Team</a>
+    <a class="anchor-link" onclick="scrollToSection('ppl-researchers')" data-i18n="people.anchor.researchers">Researchers</a>
+    <a class="anchor-link" onclick="scrollToSection('ppl-ideas')" data-i18n="people.anchor.ideas">IDEAS Think Tank</a>
+  </nav>
+
+  <!-- ── 01 CORE TEAM ── -->
+  <section class="section surface-white" id="ppl-team" style="scroll-margin-top:120px;">
+    <div class="fade-up" style="margin-bottom:48px;">
+      <span class="label-sm" style="display:block;margin-bottom:14px;color:var(--primary-container);" data-i18n="people.s1.eyebrow">01 — Core Team</span>
+      <h2 class="display-md" data-i18n="people.s1.title">Five people driving the lab</h2>
+      <div style="width:48px;height:3px;background:var(--gradient);margin-top:20px;"></div>
+    </div>
+
+    <!-- Co-directors (gradient) -->
+    <div class="core-team-grid fade-up">
+      <div class="core-card director">
+        <div class="core-ghost">A</div>
+        <div class="core-avatar">AD</div>
+        <div class="core-role-tag">Executive Co-director</div>
+        <div class="core-name">Abdelmounaim Derraz</div>
+        <p class="core-desc">Oversees the strategic development and operational direction of Metalab — building the partnerships, programs, and ecosystem that translate research into real-world impact.</p>
+      </div>
+      <div class="core-card director">
+        <div class="core-ghost">G</div>
+        <div class="core-avatar">GC</div>
+        <div class="core-role-tag">Academic Co-director</div>
+        <div class="core-name">Guillaume Chevillon</div>
+        <p class="core-desc">Professor in the Information Systems, Decision Sciences &amp; Statistics Department. Leads the academic agenda — guiding research priorities, faculty engagement, and the scientific identity of Metalab.</p>
+      </div>
+    </div>
+
+    <!-- Support team (white) -->
+    <div class="core-team-bottom fade-up" style="transition-delay:.1s;">
+      <div class="core-card">
+        <div class="core-avatar">DG</div>
+        <div class="core-role-tag">Program Manager</div>
+        <div class="core-name">Déborah Guidez</div>
+        <p class="core-desc">Coordinates Metalab's programs, events, and partnerships — ensuring that research and education initiatives run smoothly from concept to delivery.</p>
+      </div>
+      <div class="core-card">
+        <div class="core-avatar">CB</div>
+        <div class="core-role-tag">Office Manager</div>
+        <div class="core-name">Clara Brochard-Kapela</div>
+        <p class="core-desc">Manages the day-to-day operations of the Metalab office, supporting the team across administration, logistics, and communications.</p>
+      </div>
+      <div class="core-card">
+        <div class="core-avatar">JV</div>
+        <div class="core-role-tag">Data Scientist</div>
+        <div class="core-name">Jimmy Vatosoa</div>
+        <p class="core-desc">Brings hands-on data science expertise to Metalab's research projects and educational content — bridging analytical methods with real business problems.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 02 RESEARCHERS ── -->
+  <section class="section surface-low" id="ppl-researchers" style="scroll-margin-top:120px;">
+    <div class="fade-up" style="margin-bottom:48px;">
+      <span class="label-sm" style="display:block;margin-bottom:14px;color:var(--primary-container);" data-i18n="people.s2.eyebrow">02 — Researchers</span>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:end;">
+        <h2 class="display-md" data-i18n="people.s2.title">65 faculty across 7 departments</h2>
+        <p class="body-md">ESSEC professors bring together research, management, technology, and societal aspects — offering a comprehensive understanding of contemporary challenges encompassing technology, environment, society, and ethics.</p>
+      </div>
+      <div style="width:48px;height:3px;background:var(--gradient);margin-top:28px;"></div>
+    </div>
+
+    <!-- Filter bar -->
+    <div class="filter-bar fade-up">
+      <input type="text" class="filter-search" id="prof-search" data-i18n-ph="people.search.placeholder" placeholder="Search by name…" oninput="filterProfs()">
+      <div class="dept-filters" id="dept-filters">
+        <button class="dept-chip active" data-dept="all" onclick="setDept(this)" data-i18n="people.filter.all">All</button>
+        <button class="dept-chip" data-dept="IDS" onclick="setDept(this)">Info. Systems &amp; Stats</button>
+        <button class="dept-chip" data-dept="Finance" onclick="setDept(this)">Finance</button>
+        <button class="dept-chip" data-dept="Management" onclick="setDept(this)">Management</button>
+        <button class="dept-chip" data-dept="Marketing" onclick="setDept(this)">Marketing</button>
+        <button class="dept-chip" data-dept="Economics" onclick="setDept(this)">Economics</button>
+        <button class="dept-chip" data-dept="Accounting" onclick="setDept(this)">Accounting</button>
+        <button class="dept-chip" data-dept="Operations" onclick="setDept(this)">Operations</button>
+      </div>
+      <span class="result-count" id="result-count">65 researchers</span>
+    </div>
+
+    <!-- Professor grid (rendered by JS) -->
+    <div class="prof-grid fade-up" id="prof-grid">
+      <div class="no-results" id="no-results">
+        <div class="no-results-text">No researchers match your search.</div>
+      </div>
+    </div>
+
+    <p class="body-md" style="margin-top:32px;text-align:center;">
+      For full faculty profiles, visit <a href="https://www.essec.edu/en/pages/faculty-and-research/faculty-and-research-staff/professors-and-teachers-cv/" target="_blank" style="color:var(--primary-container);text-decoration:none;border-bottom:1px solid var(--primary-container);">ESSEC Faculty Directory ↗</a>
+    </p>
+  </section>
+
+  <!-- ── 03 IDEAS THINK TANK ── -->
+  <section class="section surface" id="ppl-ideas" style="scroll-margin-top:120px;">
+    <div class="fade-up" style="margin-bottom:0;">
+      <span class="label-sm" style="display:block;margin-bottom:14px;color:var(--primary-container);" data-i18n="people.s3.eyebrow">03 — IDEAS Think Tank</span>
+      <h2 class="display-md" style="margin-bottom:12px;" data-i18n="people.s3.title">Student-led. Research-driven.</h2>
+      <p class="body-lg" style="max-width:640px;margin-bottom:40px;">Metalab IDEAS is a student-led think tank at the intersection of business, technology, and society — capturing the intellectual debates and unique perspectives of the ESSEC community.</p>
+    </div>
+
+    <!-- Stats strip -->
+    <div class="ideas-stats-strip fade-up">
+      <div class="ideas-stat"><div class="ideas-stat-num">11</div><div class="ideas-stat-label">Active Editors</div></div>
+      <div class="ideas-stat"><div class="ideas-stat-num">40+</div><div class="ideas-stat-label">Analysts</div></div>
+      <div class="ideas-stat"><div class="ideas-stat-num">4</div><div class="ideas-stat-label">Interest Groups</div></div>
+      <div class="ideas-stat"><div class="ideas-stat-num">∞</div><div class="ideas-stat-label">Questions asked</div></div>
+    </div>
+
+    <div class="ideas-layout" style="margin-top:56px;">
+      <!-- Left: current editors -->
+      <div class="fade-up">
+        <span class="label-sm" style="display:block;margin-bottom:20px;">Current Editorial Board</span>
+        <div class="editors-grid">
+          <div class="editor-card">
+            <div class="editor-avatar">MD</div>
+            <div class="editor-name">Michelle Diaz</div>
+            <div class="editor-program">Master in Management · ESSEC</div>
+            <a href="https://www.linkedin.com/in/michelle-d-604034231/" target="_blank" class="editor-li-link">↗ LinkedIn</a>
+          </div>
+          <div class="editor-card">
+            <div class="editor-avatar">KT</div>
+            <div class="editor-name">Karen Taubenberger</div>
+            <div class="editor-program">Master in Management · ESSEC</div>
+            <a href="https://www.linkedin.com/in/karentaubenberger/" target="_blank" class="editor-li-link">↗ LinkedIn</a>
+          </div>
+          <div class="editor-card">
+            <div class="editor-avatar">LH</div>
+            <div class="editor-name">Leria Huang</div>
+            <div class="editor-program">Master in Management · ESSEC</div>
+            <a href="https://www.linkedin.com/in/leria-huang/" target="_blank" class="editor-li-link">↗ LinkedIn</a>
+          </div>
+          <div class="editor-card">
+            <div class="editor-avatar">ST</div>
+            <div class="editor-name">Sofia de Trémiolles</div>
+            <div class="editor-program">MDSBA · ESSEC &amp; CentraleSupélec</div>
+            <a href="https://www.linkedin.com/in/sof%C3%ADa-de-tr%C3%A9miolles-63a2491b8/" target="_blank" class="editor-li-link">↗ LinkedIn</a>
+          </div>
+          <div class="editor-card">
+            <div class="editor-avatar">HJ</div>
+            <div class="editor-name">Hugo Jalet</div>
+            <div class="editor-program">Global BBA · ESSEC</div>
+            <a href="https://www.linkedin.com/in/hugo-jalet/" target="_blank" class="editor-li-link">↗ LinkedIn</a>
+          </div>
+          <div class="editor-card">
+            <div class="editor-avatar">DX</div>
+            <div class="editor-name">Dan Xiao</div>
+            <div class="editor-program">MDSBA · ESSEC &amp; CentraleSupélec</div>
+            <a href="https://www.linkedin.com/in/dan-xiao-a41932312/" target="_blank" class="editor-li-link">↗ LinkedIn</a>
+          </div>
+          <div class="editor-card">
+            <div class="editor-avatar">MK</div>
+            <div class="editor-name">Minseo Ku</div>
+            <div class="editor-program">Global BBA · ESSEC</div>
+            <a href="https://www.linkedin.com/in/minseo-k-207641208/" target="_blank" class="editor-li-link">↗ LinkedIn</a>
+          </div>
+          <div class="editor-card">
+            <div class="editor-avatar">AL</div>
+            <div class="editor-name">Alexandre Le Saux</div>
+            <div class="editor-program">MDSBA · ESSEC &amp; CentraleSupélec</div>
+            <a href="https://www.linkedin.com/in/alexandre-le-saux-639727144/" target="_blank" class="editor-li-link">↗ LinkedIn</a>
+          </div>
+          <div class="editor-card">
+            <div class="editor-avatar">VJ</div>
+            <div class="editor-name">Varun Jain</div>
+            <div class="editor-program">Master in Management · ESSEC</div>
+            <a href="https://www.linkedin.com/in/varunjain113/" target="_blank" class="editor-li-link">↗ LinkedIn</a>
+          </div>
+          <div class="editor-card">
+            <div class="editor-avatar">LD</div>
+            <div class="editor-name">Laura Doledec</div>
+            <div class="editor-program">Master in Management · ESSEC</div>
+            <a href="https://www.linkedin.com/in/laura-doledec-b860b8209/" target="_blank" class="editor-li-link">↗ LinkedIn</a>
+          </div>
+          <div class="editor-card">
+            <div class="editor-avatar">MY</div>
+            <div class="editor-name">Mingyou Yuan</div>
+            <div class="editor-program">Master in Management · ESSEC</div>
+            <a href="https://www.linkedin.com/in/mingyou-yuan/" target="_blank" class="editor-li-link">↗ LinkedIn</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: about IDEAS + alumni -->
+      <div class="fade-up" style="transition-delay:.1s;">
+        <div style="background:var(--surface-container-lowest);box-shadow:var(--shadow-card);padding:36px;margin-bottom:32px;border-left:4px solid var(--primary-container);">
+          <span class="label-sm" style="color:var(--primary-container);display:block;margin-bottom:12px;">What IDEAS does</span>
+          <p style="font-family:var(--font-body);font-size:.875rem;line-height:1.75;color:var(--on-surface-variant);margin-bottom:12px;">With nine dedicated editors and forty-plus analysts, IDEAS produces papers, reports, and content on AI, technology, and society — maintaining the highest standards of student thought leadership.</p>
+          <p style="font-family:var(--font-body);font-size:.875rem;line-height:1.75;color:var(--on-surface-variant);margin-bottom:12px;">Four internal interest groups fuel collaborative, interdisciplinary research. IDEAS also publishes a monthly newsletter, runs a podcast in partnership with TECH ESSEC, and organizes expert roundtable events to influence policy debates.</p>
+          <div class="ribbon-wrap" style="margin-top:16px;">
+            <span class="ribbon">Newsletter</span>
+            <span class="ribbon dim">Podcast</span>
+            <span class="ribbon dim">Roundtables</span>
+            <span class="ribbon dim">4 Interest Groups</span>
+          </div>
+        </div>
+
+        <span class="label-sm" style="display:block;margin-bottom:4px;">Alumni — Previous Board Members</span>
+        <div class="alumni-list">
+          <div class="alumni-item"><div class="alumni-initial">YH</div><div><div class="alumni-name-text">Yinzhe Huang</div><div class="alumni-prog">MDSBA · ESSEC &amp; CentraleSupélec</div></div></div>
+          <div class="alumni-item"><div class="alumni-initial">SG</div><div><div class="alumni-name-text">Shreyansh Goel</div><div class="alumni-prog">Master in Management · ESSEC</div></div></div>
+          <div class="alumni-item"><div class="alumni-initial">PA</div><div><div class="alumni-name-text">Pravin Agarwal</div><div class="alumni-prog">Master in Management · ESSEC</div></div></div>
+          <div class="alumni-item"><div class="alumni-initial">SQ</div><div><div class="alumni-name-text">Sam Nelberto Quinto</div><div class="alumni-prog">PhD in Management · ESSEC</div></div></div>
+          <div class="alumni-item"><div class="alumni-initial">KP</div><div><div class="alumni-name-text">Kunal Purohit</div><div class="alumni-prog">Master in Management · ESSEC</div></div></div>
+          <div class="alumni-item"><div class="alumni-initial">PB</div><div><div class="alumni-name-text">Paul Bédier</div><div class="alumni-prog">MDSBA · ESSEC &amp; CentraleSupélec</div></div></div>
+          <div class="alumni-item"><div class="alumni-initial">VS</div><div><div class="alumni-name-text">Vanshika Sharma</div><div class="alumni-prog">MDSBA · ESSEC &amp; CentraleSupélec</div></div></div>
+          <div class="alumni-item"><div class="alumni-initial">MP</div><div><div class="alumni-name-text">Marina Pellet</div><div class="alumni-prog">MDSBA · ESSEC &amp; CentraleSupélec</div></div></div>
+          <div class="alumni-item"><div class="alumni-initial">IS</div><div><div class="alumni-name-text">Irene Sunny</div><div class="alumni-prog">MDSBA · ESSEC &amp; CentraleSupélec</div></div></div>
+          <div class="alumni-item"><div class="alumni-initial">PM</div><div><div class="alumni-name-text">Pieter Jan Motmans</div><div class="alumni-prog">MDSBA · ESSEC &amp; CentraleSupélec</div></div></div>
+          <div class="alumni-item"><div class="alumni-initial">RP</div><div><div class="alumni-name-text">Rinalyn Pagao</div><div class="alumni-prog">MSc Sustainability Transformation · ESSEC</div></div></div>
+          <div class="alumni-item"><div class="alumni-initial">NR</div><div><div class="alumni-name-text">Neil Jr. Romualdez</div><div class="alumni-prog">MSc Strategy &amp; Intl. Business · ESSEC</div></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <div class="cta-band">
+    <div>
+      <h2 class="cta-title" data-i18n="people.cta.title">Join the Metalab community</h2>
+      <p class="cta-sub" data-i18n="people.cta.sub">We have openings for researchers, staff, and student analysts. Explore how you can contribute to our mission.</p>
+    </div>
+    <div class="cta-actions">
+      <button class="btn-white" onclick="navigate('home')" data-i18n="people.cta.btn1">Research Openings</button>
+      <button class="btn-ghost-white" onclick="navigate('home')" data-i18n="people.cta.btn2">Staff Openings</button>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand-name"><div class="footer-logo-mark">ML</div>ESSEC Metalab</div>
+        <p class="footer-tagline" data-i18n="footer.tagline">For Data, Technology and Society. Because the biggest questions about AI are not technical — they are profoundly human.</p>
+        <div class="footer-socials">
+          <a href="https://twitter.com/ESSECmetalab" target="_blank" class="footer-social">Twitter / X</a>
+          <a href="https://www.linkedin.com/company/metalab-ai" target="_blank" class="footer-social">LinkedIn</a>
+        </div>
+      </div>
+      <div class="footer-col"><h4 data-i18n="footer.col.people">People</h4><ul>
+        <li><a onclick="scrollToSection('ppl-team')">Core Team</a></li>
+        <li><a onclick="scrollToSection('ppl-researchers')">Researchers</a></li>
+        <li><a onclick="scrollToSection('ppl-ideas')">IDEAS Think Tank</a></li>
+      </ul></div>
+      <div class="footer-col"><h4 data-i18n="footer.col.explore">Explore</h4><ul>
+        <li><a onclick="navigate('about')">About Metalab</a></li>
+        <li><a onclick="navigate('home','research')">Ideas &amp; Publications</a></li>
+        <li><a onclick="navigate('home','events')">Events</a></li>
+      </ul></div>
+      <div class="footer-col"><h4 data-i18n="footer.col.actnow">Act Now</h4><ul>
+        <li><a>Become a Partner</a></li>
+        <li><a>Research Openings</a></li>
+        <li><a>Staff Openings</a></li>
+        <li><a>Contact Us</a></li>
+      </ul></div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy" data-i18n="footer.copy">© 2026 ESSEC Business School — Metalab for Data, Technology and Society</span>
+      <div style="display:flex;gap:24px;align-items:center;">
+        <a style="font-size:.7rem;color:rgba(255,255,255,.28);text-decoration:none;">Privacy Policy</a>
+        <a style="font-size:.7rem;color:rgba(255,255,255,.28);text-decoration:none;">Legal Notices</a>
+        <a href="https://essec.edu" target="_blank" style="font-family:var(--font-display);font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.32);text-decoration:none;">ESSEC.EDU ↗</a>
+      </div>
+    </div>
+  </footer>
+</div><!-- /page-people -->
+
+
+<!-- ══ ROUTER + SCROLL LOGIC ══ -->
+<script>
+
+/* ════════════════════════════════════════
+   TRANSLATION SYSTEM
+════════════════════════════════════════ */
+let currentLang = 'en';
+
+const T = {
+  en: {
+    'nav.home':'Home','nav.about':'About','nav.research':'Research',
+    'nav.ideas':'Ideas','nav.people':'People','nav.events':'Events','nav.cta':'Act Now →',
+
+    'home.eyebrow':'ESSEC Metalab · Data, Technology & Society',
+    'home.hero.title':'AUGMENTED<br>INTELLIGENCE<br>STARTS WITH<br><em>PEOPLE.</em>',
+    'home.hero.desc':'Humanities, management, and social sciences must engage with AI — not merely observe it. We bridge the gap between technical power and human wisdom.',
+    'home.hero.btn1':'Explore Research →','home.hero.btn2':'About Metalab',
+
+    'home.m1':"Data and AI are changing how organizations think, decide, and organize. It's time the humanities got involved.",
+    'home.m2':"The biggest obstacle to AI adoption isn't a lack of data scientists — it's a lack of leaders trained to use AI wisely.",
+    'home.m3':'Augmented intelligence starts with people, not technology. The human is the variable that matters most.',
+
+    'home.stat1':'Faculty','home.stat2':'Focus Areas','home.stat3':'Publications',
+
+    'home.ideas.eyebrow':'Latest Thinking','home.ideas.title':'Ideas & Research','home.ideas.link':'All publications →',
+    'home.focus.eyebrow':'What We Study','home.focus.title':'Areas of Focus','home.focus.link':'Full overview →',
+    'home.people.eyebrow':'Faculty','home.people.title':'Contributors','home.people.link':'Full team →',
+    'home.events.eyebrow':'Upcoming','home.events.title':'Events','home.events.link':'Full calendar →',
+
+    'home.cta.title':'Ready to engage with the future of intelligence?',
+    'home.cta.sub':'Partner with us, join our research network, or explore open positions at Metalab.',
+    'home.cta.btn1':'Become a Partner','home.cta.btn2':'Contact Us',
+
+    'about.hero.title':'About<br>Metalab',
+    'about.hero.sub':'One of the four major axes of the ESSEC Transcend strategy — fostering interdisciplinary research and pedagogical innovation at the intersection of data, technology and society.',
+    'about.anchor.principles':'Principles','about.anchor.mission':'Mission',
+    'about.anchor.focus':'Areas of Focus','about.anchor.actions':'Actions',
+    'about.anchor.cooperations':'Cooperations','about.anchor.research':'Research',
+    'about.s1.eyebrow':'01 — Principles & Values','about.s1.title':'Built on a foundation of purpose',
+    'about.s2.eyebrow':'02 — Mission','about.s2.title':'A clear mandate for the age of AI',
+    'about.s3.eyebrow':'03 — Areas of Focus','about.s3.title':'Where science meets society',
+    'about.s4.eyebrow':'04 — Actions','about.s4.title':'How we act on our research',
+    'about.s5.eyebrow':'05 — Cooperations','about.s5.title':'Alliances that advance the mission',
+    'about.s6.eyebrow':'06 — Research','about.s6.title':'Social sciences at the core of scientific progress',
+    'about.cta.title':'Ready to engage with Metalab?',
+    'about.cta.sub':"Partner with us, open a research chair, or join the conversation about AI's role in business and society.",
+
+    'people.hero.title':'The<br>People',
+    'people.hero.sub':'Five core team members. Sixty-five research faculty across seven departments. Eleven student editors and forty analysts driving the IDEAS Think Tank.',
+    'people.anchor.team':'Core Team','people.anchor.researchers':'Researchers','people.anchor.ideas':'IDEAS Think Tank',
+    'people.s1.eyebrow':'01 — Core Team','people.s1.title':'Five people driving the lab',
+    'people.s2.eyebrow':'02 — Researchers','people.s2.title':'65 faculty across 7 departments',
+    'people.s3.eyebrow':'03 — IDEAS Think Tank','people.s3.title':'Student-led. Research-driven.',
+    'people.search.placeholder':'Search by name…','people.filter.all':'All',
+    'people.cta.title':'Join the Metalab community',
+    'people.cta.sub':'We have openings for researchers, staff, and student analysts. Explore how you can contribute to our mission.',
+    'people.cta.btn1':'Research Openings','people.cta.btn2':'Staff Openings',
+
+    'research.hero.title':'Expanding<br>Scientific<br>Knowledge',
+    'research.hero.sub':"ESSEC's approach to AI, data science, and technology reflects our tradition of research excellence — across economics, management, law, and the social sciences.",
+    'research.anchor.clusters':'Clusters','research.anchor.method':'Methodology',
+    'research.anchor.pubs':'Publications','research.anchor.collab':'Collaborate',
+    'research.s1.eyebrow':'01 — Research Clusters','research.s1.title':'Four lenses on the same question',
+    'research.s2.eyebrow':'02 — Methodology','research.s2.title':'How we research',
+    'research.s3.eyebrow':'03 — Publications','research.s3.title':'Latest papers',
+    'research.s4.eyebrow':'04 — Collaborate','research.s4.title':'Research is a contact sport',
+    'research.search.placeholder':'Search publications…','research.filter.all':'All clusters',
+    'research.cta.title':'Have a research question worth answering?',
+    'research.cta.sub':'Reach out to discuss a joint research project, a data challenge, or a chair programme with Metalab faculty.',
+
+    'footer.tagline':'For Data, Technology and Society. Because the biggest questions about AI are not technical — they are profoundly human.',
+    'footer.col.about':'About','footer.col.explore':'Explore','footer.col.actnow':'Act Now',
+    'footer.col.people':'People','footer.col.research':'Research',
+    'footer.copy':'© 2026 ESSEC Business School — Metalab for Data, Technology and Society',
+
+    'bc.home':'Home','bc.about':'About','bc.people':'People','bc.research':'Research',
+  },
+
+  fr: {
+    'nav.home':'Accueil','nav.about':'À propos','nav.research':'Recherche',
+    'nav.ideas':'Idées','nav.people':'Équipe','nav.events':'Événements','nav.cta':'Agir →',
+
+    'home.eyebrow':'ESSEC Metalab · Données, Technologie & Société',
+    'home.hero.title':"L'INTELLIGENCE<br>AUGMENTÉE<br>COMMENCE PAR<br><em>L'HUMAIN.</em>",
+    'home.hero.desc':"Les sciences humaines, le management et les sciences sociales doivent s'engager avec l'IA — pas seulement l'observer. Nous comblons le fossé entre puissance technique et sagesse humaine.",
+    'home.hero.btn1':'Explorer la recherche →','home.hero.btn2':'À propos du Metalab',
+
+    'home.m1':"L'IA et les données transforment la façon dont les organisations pensent, décident et s'organisent. Il est temps que les sciences humaines s'impliquent.",
+    'home.m2':"Le principal obstacle à l'adoption de l'IA n'est pas le manque de data scientists — c'est le manque de dirigeants formés à l'IA.",
+    'home.m3':"L'intelligence augmentée commence par les personnes, pas par la technologie. L'humain est la variable qui compte le plus.",
+
+    'home.stat1':'Professeurs','home.stat2':'Axes thématiques','home.stat3':'Publications',
+
+    'home.ideas.eyebrow':'Dernières réflexions','home.ideas.title':'Idées & Recherche','home.ideas.link':'Toutes les publications →',
+    'home.focus.eyebrow':'Ce que nous étudions','home.focus.title':'Axes thématiques','home.focus.link':'Vue complète →',
+    'home.people.eyebrow':'Corps professoral','home.people.title':'Contributeurs','home.people.link':"Toute l'équipe →",
+    'home.events.eyebrow':'À venir','home.events.title':'Événements','home.events.link':'Calendrier complet →',
+
+    'home.cta.title':"Prêt à vous engager avec l'avenir de l'intelligence ?",
+    'home.cta.sub':'Devenez partenaire, rejoignez notre réseau de recherche ou explorez les postes ouverts au Metalab.',
+    'home.cta.btn1':'Devenir partenaire','home.cta.btn2':'Nous contacter',
+
+    'about.hero.title':'À propos<br>du Metalab',
+    'about.hero.sub':"L'un des quatre axes majeurs de la stratégie ESSEC Transcend — favorisant la recherche interdisciplinaire et l'innovation pédagogique à l'intersection des données, de la technologie et de la société.",
+    'about.anchor.principles':'Principes','about.anchor.mission':'Mission',
+    'about.anchor.focus':'Axes thématiques','about.anchor.actions':'Actions',
+    'about.anchor.cooperations':'Coopérations','about.anchor.research':'Recherche',
+    'about.s1.eyebrow':'01 — Principes & Valeurs','about.s1.title':'Fondé sur une mission claire',
+    'about.s2.eyebrow':'02 — Mission','about.s2.title':"Un mandat clair pour l'ère de l'IA",
+    'about.s3.eyebrow':'03 — Axes thématiques','about.s3.title':'Là où la science rencontre la société',
+    'about.s4.eyebrow':'04 — Actions','about.s4.title':'Comment nous agissons sur nos recherches',
+    'about.s5.eyebrow':'05 — Coopérations','about.s5.title':'Des alliances qui font avancer la mission',
+    'about.s6.eyebrow':'06 — Recherche','about.s6.title':'Les sciences sociales au cœur du progrès scientifique',
+    'about.cta.title':'Prêt à vous engager avec le Metalab ?',
+    'about.cta.sub':"Devenez partenaire, ouvrez une chaire de recherche ou rejoignez la conversation sur le rôle de l'IA dans les entreprises et la société.",
+
+    'people.hero.title':"L'Équipe<br>Metalab",
+    'people.hero.sub':"Cinq membres de l'équipe centrale. Soixante-cinq chercheurs dans sept départements. Onze éditeurs étudiants et quarante analystes animant le think tank IDEAS.",
+    'people.anchor.team':'Équipe centrale','people.anchor.researchers':'Chercheurs','people.anchor.ideas':'Think Tank IDEAS',
+    'people.s1.eyebrow':'01 — Équipe centrale','people.s1.title':'Cinq personnes au cœur du lab',
+    'people.s2.eyebrow':'02 — Chercheurs','people.s2.title':'65 enseignants dans 7 départements',
+    'people.s3.eyebrow':'03 — Think Tank IDEAS','people.s3.title':'Piloté par les étudiants. Fondé sur la recherche.',
+    'people.search.placeholder':'Rechercher par nom…','people.filter.all':'Tous',
+    'people.cta.title':'Rejoignez la communauté Metalab',
+    'people.cta.sub':'Nous recrutons des chercheurs, du personnel et des analystes étudiants. Découvrez comment contribuer à notre mission.',
+    'people.cta.btn1':'Postes en recherche','people.cta.btn2':'Postes administratifs',
+
+    'research.hero.title':'Élargir<br>les frontières<br>du savoir',
+    'research.hero.sub':"L'approche d'ESSEC en matière d'IA, de science des données et de technologie reflète notre tradition d'excellence en recherche — à travers l'économie, le management, le droit et les sciences sociales.",
+    'research.anchor.clusters':'Clusters','research.anchor.method':'Méthodologie',
+    'research.anchor.pubs':'Publications','research.anchor.collab':'Collaborer',
+    'research.s1.eyebrow':'01 — Clusters de recherche','research.s1.title':'Quatre angles sur la même question',
+    'research.s2.eyebrow':'02 — Méthodologie','research.s2.title':'Comment nous faisons de la recherche',
+    'research.s3.eyebrow':'03 — Publications','research.s3.title':'Derniers articles',
+    'research.s4.eyebrow':'04 — Collaborer','research.s4.title':'La recherche est un sport collectif',
+    'research.search.placeholder':'Rechercher des publications…','research.filter.all':'Tous les clusters',
+    'research.cta.title':'Une question de recherche qui mérite réponse ?',
+    'research.cta.sub':"Contactez-nous pour discuter d'un projet de recherche conjoint, d'un défi de données ou d'un programme de chaire avec les enseignants du Metalab.",
+
+    'footer.tagline':"Pour les Données, la Technologie et la Société. Parce que les questions les plus importantes sur l'IA ne sont pas techniques — elles sont profondément humaines.",
+    'footer.col.about':'À propos','footer.col.explore':'Explorer','footer.col.actnow':'Agir',
+    'footer.col.people':'Équipe','footer.col.research':'Recherche',
+    'footer.copy':'© 2026 ESSEC Business School — Metalab pour les Données, la Technologie et la Société',
+
+    'bc.home':'Accueil','bc.about':'À propos','bc.people':'Équipe','bc.research':'Recherche',
+  }
+};
+
+function setLang(lang) {
+  currentLang = lang;
+
+  // Swap innerHTML for all data-i18n elements
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.dataset.i18n;
+    if (T[lang] && T[lang][key] !== undefined) el.innerHTML = T[lang][key];
+  });
+
+  // Swap placeholders
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+    const key = el.dataset.i18nPh;
+    if (T[lang] && T[lang][key] !== undefined) el.placeholder = T[lang][key];
+  });
+
+  // Toggle active state on lang buttons
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.lang === lang);
+  });
+
+  // Update <html lang> attribute for accessibility
+  document.documentElement.lang = lang;
+
+  // Update page title
+  document.title = lang === 'fr'
+    ? 'ESSEC Metalab — Données, Technologie & Société'
+    : 'ESSEC Metalab — Data, Technology & Society';
+}
+
+/* ════════════════════════════════════════
+   PUBLICATION DATA
+════════════════════════════════════════ */
+/* ── Publication data ── */
+const PUBS = [
+  {
+    id: 1,
+    title: 'Multivariate Volatility Forecasts for Stock Market Indices',
+    abstract: 'This study forecasts realized variance for major international stock market indices, incorporating jump, continuous, and option-implied variance components, using advanced ML models to improve predictive accuracy across global markets.',
+    cluster: 'datascience', type: 'Article',
+    url: 'https://metalab.essec.edu/multivariate-volatility-forecasts-for-stock-market-indices/'
+  },
+  {
+    id: 2,
+    title: 'Dynamics of Variance Risk Premia: A New Model for Disentangling the Price of Risk',
+    abstract: 'This paper presents a dynamic model for the variance risk premium that separates the continuous component from jump impacts, offering a finer-grained understanding of how risk is priced in financial derivatives markets.',
+    cluster: 'datascience', type: 'Article',
+    url: 'https://metalab.essec.edu/dynamics-of-variance-risk-premia-a-new-model-for-disentangling-the-price-of-risk/'
+  },
+  {
+    id: 3,
+    title: 'Minimum Cost Network Design in Strategic Alliances',
+    abstract: 'This paper investigates the impact of transaction costs on the viability of strategic alliances in service network design, highlighting conditions under which cooperation generates net value versus net drag for participating firms.',
+    cluster: 'workbusiness', type: 'Article',
+    url: 'https://metalab.essec.edu/minimum-cost-network-design-in-strategic-alliances/'
+  },
+  {
+    id: 4,
+    title: 'Probabilistic Forecasting of Bubbles and Flash Crashes',
+    abstract: 'This paper proposes a near-explosive random coefficient autoregressive model (NERC) to predict probabilities of asset price bubbles and flash crashes, providing actionable early-warning signals for systemic risk management.',
+    cluster: 'datascience', type: 'Article',
+    url: 'https://metalab.essec.edu/probabilistic-forecasting-of-bubbles-and-flash-crashes/'
+  },
+  {
+    id: 5,
+    title: 'Data-Cloning SMC2: A Global Optimizer for Maximum Likelihood Estimation of Latent Variable Models',
+    abstract: 'This paper proposes a data-cloning SMC² algorithm for maximum likelihood estimation of models with latent variables, offering broad applicability to complex statistical models in economics, finance, and the social sciences.',
+    cluster: 'datascience', type: 'Article',
+    url: 'https://metalab.essec.edu/data-cloning-smc2-a-global-optimizer-for-maximum-likelihood-estimation-of-latent-variable-models/'
+  },
+  {
+    id: 6,
+    title: 'From Data to Causes II: Comparing Approaches to Panel Data Analysis',
+    abstract: 'This article compares various panel data methods, highlighting the benefits of the general cross-lagged model (GCLM) over static models for longitudinal causal analysis in management and social science research.',
+    cluster: 'datascience', type: 'Article',
+    url: 'https://metalab.essec.edu/from-data-to-causes-ii-comparing-approaches-to-panel-data-analysis/'
+  },
+  {
+    id: 7,
+    title: 'From Data to Causes I: Building a General Cross-Lagged Panel Model (GCLM)',
+    abstract: 'This paper introduces a general cross-lagged panel model (GCLM) for causal inference with longitudinal panel data within a structural equation modelling framework — a foundational tool for causal analysis in management research.',
+    cluster: 'datascience', type: 'Article',
+    url: 'https://metalab.essec.edu/from-data-to-causes-i-building-a-general-cross-lagged-panel-model-gclm/'
+  },
+  {
+    id: 8,
+    title: 'The Use of Prototypes to Bridge Knowledge Boundaries in Agile Software Development',
+    abstract: 'This paper explores how software prototypes function as boundary objects in agile development, identifying four effective prototype use practices that facilitate knowledge transfer and alignment across multidisciplinary teams.',
+    cluster: 'workbusiness', type: 'Article',
+    url: 'https://metalab.essec.edu/the-use-of-prototypes-to-bridge-knowledge-boundaries-in-agile-software-development/'
+  },
+];
+
+const CLUSTER_LABELS = {
+  workbusiness:   'Workplace & Business',
+  datascience:    'AI & Business Data Science',
+  policy:         'AI Policy & Regulation',
+  culturesustain: 'Culture & Sustainability',
+};
+
+function buildPubList() {
+  const list = document.getElementById('pub-list');
+  if (!list) return;
+  // Remove old items (keep no-pubs notice)
+  list.querySelectorAll('.pub-item').forEach(el => el.remove());
+  PUBS.forEach((p, i) => {
+    const item = document.createElement('div');
+    item.className = 'pub-item';
+    item.dataset.cluster = p.cluster;
+    item.dataset.title = p.title.toLowerCase();
+    item.dataset.abstract = p.abstract.toLowerCase();
+    item.innerHTML = `
+      <div>
+        <div class="pub-header">
+          <span class="pub-type-badge">${p.type}</span>
+          <div class="pub-title">${p.title}</div>
+        </div>
+        <p class="pub-abstract">${p.abstract}</p>
+        <div class="pub-footer">
+          <span class="pub-cluster-chip">${CLUSTER_LABELS[p.cluster]}</span>
+        </div>
+      </div>
+      <div class="pub-arrow">→</div>`;
+    item.addEventListener('click', () => window.open(p.url, '_blank'));
+    list.appendChild(item);
+  });
+  updatePubCounts();
+  filterPubs();
+}
+
+let activePubCluster = 'all';
+
+function setPubCluster(btn) {
+  activePubCluster = btn.dataset.cluster;
+  document.querySelectorAll('.cluster-chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  // Sync cluster card selection
+  document.querySelectorAll('.cluster-card').forEach(c => {
+    c.classList.toggle('selected', c.dataset.cluster === activePubCluster);
+  });
+  filterPubs();
+  if (activePubCluster !== 'all') scrollToSection('res-publications');
+}
+
+function selectCluster(card, cluster) {
+  // Toggle: if already selected, show all
+  if (activePubCluster === cluster) {
+    activePubCluster = 'all';
+    document.querySelectorAll('.cluster-card').forEach(c => c.classList.remove('selected'));
+    document.querySelectorAll('.cluster-chip').forEach(c => c.classList.toggle('active', c.dataset.cluster === 'all'));
+  } else {
+    activePubCluster = cluster;
+    document.querySelectorAll('.cluster-card').forEach(c => c.classList.toggle('selected', c === card));
+    document.querySelectorAll('.cluster-chip').forEach(c => c.classList.toggle('active', c.dataset.cluster === cluster));
+  }
+  filterPubs();
+  setTimeout(() => scrollToSection('res-publications'), 120);
+}
+
+function filterPubs() {
+  const query = (document.getElementById('pub-search')?.value || '').toLowerCase().trim();
+  const items = document.querySelectorAll('#pub-list .pub-item');
+  let visible = 0;
+  items.forEach(item => {
+    const clusterOk = activePubCluster === 'all' || item.dataset.cluster === activePubCluster;
+    const textOk = !query || item.dataset.title.includes(query) || item.dataset.abstract.includes(query);
+    const show = clusterOk && textOk;
+    item.classList.toggle('hidden', !show);
+    if (show) visible++;
+  });
+  const noPubs = document.getElementById('no-pubs');
+  if (noPubs) noPubs.classList.toggle('visible', visible === 0);
+  const countEl = document.getElementById('pub-count');
+  if (countEl) countEl.textContent = `${visible} publication${visible !== 1 ? 's' : ''}`;
+}
+
+function updatePubCounts() {
+  const counts = {};
+  PUBS.forEach(p => { counts[p.cluster] = (counts[p.cluster] || 0) + 1; });
+  Object.entries(counts).forEach(([cluster, n]) => {
+    const el = document.getElementById('count-' + cluster);
+    if (el) el.textContent = `${n} publication${n !== 1 ? 's' : ''}`;
+  });
+}
+
+/* ── Professor data ── */
+const PROFS = [
+  {l:'Alaimo',     f:'Cristina',  rank:'Assoc. Prof.',  dept:'IDS'},
+  {l:'Alfandari',  f:'Laurent',   rank:'Professor',      dept:'IDS'},
+  {l:'Alquier',    f:'Pierre',    rank:'Professor',      dept:'IDS'},
+  {l:'Andraschko', f:'Lars',      rank:'Asst. Prof.',    dept:'IDS'},
+  {l:'Ayoubi',     f:'Charles',   rank:'Asst. Prof.',    dept:'Management'},
+  {l:'Bach',       f:'Laurent',   rank:'Assoc. Prof.',   dept:'Finance'},
+  {l:'Bachas',     f:'Pierre',    rank:'Asst. Prof.',    dept:'Finance'},
+  {l:'Baroni',     f:'Michel',    rank:'Dean & Prof.',   dept:'Finance'},
+  {l:'Bibard',     f:'Laurent',   rank:'Professor',      dept:'Management'},
+  {l:'Cavarretta', f:'Fabrice',   rank:'Professor',      dept:'Management'},
+  {l:'Chevillon',  f:'Guillaume', rank:'Professor',      dept:'IDS'},
+  {l:'Chung',      f:'Tuck Siong',rank:'Assoc. Prof.',   dept:'Marketing'},
+  {l:'Daures-Lescourret',f:'Laurence',rank:'Assoc. Prof.',dept:'Finance'},
+  {l:'De Bruyn',   f:'Arnaud',    rank:'Professor',      dept:'Marketing'},
+  {l:'Delle Donne',f:'Diego',     rank:'Asst. Prof.',    dept:'IDS'},
+  {l:'Dosis',      f:'Anastasios',rank:'Assoc. Prof.',   dept:'Economics'},
+  {l:'Endenich',   f:'Christoph', rank:'Assoc. Prof.',   dept:'Accounting'},
+  {l:'Fulop',      f:'Andras',    rank:'Professor',      dept:'Finance'},
+  {l:'Gaspar',     f:'José-Miguel',rank:'Professor',     dept:'Finance'},
+  {l:'Gourier',    f:'Elise',     rank:'Assoc. Prof.',   dept:'Finance'},
+  {l:'Gouvard',    f:'Paul',      rank:'Asst. Prof.',    dept:'Management'},
+  {l:'Gupta',      f:'Reetika',   rank:'Assoc. Prof.',   dept:'Marketing'},
+  {l:'Huber',      f:'Thomas',    rank:'Assoc. Prof.',   dept:'IDS'},
+  {l:'Huising',    f:'Ruthanne',  rank:'Professor',      dept:'Management'},
+  {l:'Jacob',      f:'Pierre',    rank:'Professor',      dept:'IDS'},
+  {l:'Kasprzak',   f:'Mikolaj',   rank:'Asst. Prof.',    dept:'IDS'},
+  {l:'K.Y. Chan',  f:'Frank',     rank:'Professor',      dept:'IDS'},
+  {l:'Khashabi',   f:'Pooyan',    rank:'Assoc. Prof.',   dept:'Management'},
+  {l:'Klopp',      f:'Olga',      rank:'Professor',      dept:'IDS'},
+  {l:'Kratz',      f:'Marie',     rank:'Professor',      dept:'IDS'},
+  {l:'Kubler',     f:'Raoul',     rank:'Assoc. Prof.',   dept:'Marketing'},
+  {l:'Kyriakou',   f:'Harris',    rank:'Assoc. Prof.',   dept:'IDS'},
+  {l:'Lambin',     f:'Xavier',    rank:'Asst. Prof.',    dept:'Economics'},
+  {l:'Lecué',      f:'Guillaume', rank:'Professor',      dept:'IDS'},
+  {l:'Li',         f:'Yan',       rank:'Professor',      dept:'IDS'},
+  {l:'Lim',        f:'Jamus Jerome',rank:'Assoc. Prof.', dept:'Economics'},
+  {l:'Linder',     f:'Stefan',    rank:'Professor',      dept:'Accounting'},
+  {l:'Ljubic',     f:'Ivana',     rank:'Professor',      dept:'IDS'},
+  {l:'Longin',     f:'François',  rank:'Professor',      dept:'Finance'},
+  {l:'Lui',        f:'Daphne',    rank:'Assoc. Prof.',   dept:'Accounting'},
+  {l:'Lupu',       f:'Ioana',     rank:'Assoc. Prof.',   dept:'Accounting'},
+  {l:'Malaurent',  f:'Julien',    rank:'Professor',      dept:'IDS'},
+  {l:'Mazodier',   f:'Marc',      rank:'Professor',      dept:'Marketing'},
+  {l:'Metiu',      f:'Anca',      rank:'Professor',      dept:'Marketing'},
+  {l:'Mueller-Bloch',f:'Christoph',rank:'Asst. Prof.',   dept:'IDS'},
+  {l:'Ndaoud',     f:'Mohamed',   rank:'Asst. Prof.',    dept:'IDS'},
+  {l:'Ondrus',     f:'Jan',       rank:'Assoc. Prof.',   dept:'IDS'},
+  {l:'Pavie',      f:'Xavier',    rank:'Professor',      dept:'Operations'},
+  {l:'Prat',       f:'Nicolas',   rank:'Assoc. Prof.',   dept:'IDS'},
+  {l:'Ramos',      f:'Sofia',     rank:'Assoc. Prof.',   dept:'Finance'},
+  {l:'Reno',       f:'Roberto',   rank:'Professor',      dept:'IDS'},
+  {l:'Rombouts',   f:'Jeroen',    rank:'Professor',      dept:'IDS'},
+  {l:'Saint Jean', f:'Victor',    rank:'Asst. Prof.',    dept:'Finance'},
+  {l:'Sand',       f:'Wilfried',  rank:'Professor',      dept:'Economics'},
+  {l:'Santacreu-Vasut',f:'Estefania',rank:'Professor',   dept:'Economics'},
+  {l:'Sepehri',    f:'Amir',      rank:'Asst. Prof.',    dept:'Marketing'},
+  {l:'Sluss',      f:'David',     rank:'Professor',      dept:'Management'},
+  {l:'Stoumbos',   f:'Robert',    rank:'Assoc. Prof.',   dept:'Accounting'},
+  {l:'Traversi',   f:'Emiliano',  rank:'Assoc. Prof.',   dept:'IDS'},
+  {l:'Ucel',       f:'Canberk',   rank:'Asst. Prof.',    dept:'IDS'},
+  {l:'Vardanyan',  f:'Alentina',  rank:'Asst. Prof.',    dept:'Management'},
+  {l:'Vari',       f:'Miklos',    rank:'Asst. Prof.',    dept:'Finance'},
+  {l:'Wattiau',    f:'Isabelle',  rank:'Professor',      dept:'IDS'},
+  {l:'Workiewicz', f:'Maciej',    rank:'Assoc. Prof.',   dept:'Management'},
+];
+
+const DEPT_SHORT = {
+  'IDS':        'Info. Systems',
+  'Finance':    'Finance',
+  'Management': 'Management',
+  'Marketing':  'Marketing',
+  'Economics':  'Economics',
+  'Accounting': 'Accounting',
+  'Operations': 'Operations',
+};
+
+function initials(p) {
+  return (p.f[0] + p.l[0]).toUpperCase();
+}
+
+function buildProfGrid() {
+  const grid = document.getElementById('prof-grid');
+  PROFS.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'prof-card';
+    card.dataset.dept = p.dept;
+    card.dataset.name = (p.f + ' ' + p.l).toLowerCase();
+    card.innerHTML = `
+      <div class="prof-avatar">${initials(p)}</div>
+      <div class="prof-name">${p.f} ${p.l}</div>
+      <div class="prof-rank">${p.rank}</div>
+      <span class="prof-dept-ribbon">${DEPT_SHORT[p.dept] || p.dept}</span>`;
+    grid.appendChild(card);
+  });
+}
+
+let activeDept = 'all';
+
+function setDept(btn) {
+  activeDept = btn.dataset.dept;
+  document.querySelectorAll('.dept-chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  filterProfs();
+}
+
+function filterProfs() {
+  const query = (document.getElementById('prof-search')?.value || '').toLowerCase().trim();
+  const cards = document.querySelectorAll('.prof-card');
+  let visible = 0;
+  cards.forEach(c => {
+    const deptMatch = activeDept === 'all' || c.dataset.dept === activeDept;
+    const nameMatch = !query || c.dataset.name.includes(query);
+    const show = deptMatch && nameMatch;
+    c.classList.toggle('hidden', !show);
+    if (show) visible++;
+  });
+  const noRes = document.getElementById('no-results');
+  if (noRes) noRes.classList.toggle('visible', visible === 0);
+  const countEl = document.getElementById('result-count');
+  if (countEl) countEl.textContent = `${visible} researcher${visible !== 1 ? 's' : ''}`;
+}
+
+/* ── Router ── */
+function navigate(page, sectionId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const target = document.getElementById('page-' + page);
+  if (target) target.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  const navLink = document.getElementById('nav-' + page);
+  if (navLink) navLink.classList.add('active');
+  if (sectionId) {
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const el = document.getElementById(sectionId);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }));
+  }
+  runFadeObserver();
+}
+
+function scrollToSection(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ── Fade observer ── */
+function runFadeObserver() {
+  const page = currentPage();
+  const els = document.querySelectorAll('#page-' + page + ' .fade-up:not(.visible)');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }
+    });
+  }, { threshold: 0.07 });
+  els.forEach((el, i) => {
+    if (!el.style.transitionDelay) el.style.transitionDelay = `${(i % 6) * 0.06}s`;
+    obs.observe(el);
+  });
+}
+
+function currentPage() {
+  const active = document.querySelector('.page.active');
+  return active ? active.id.replace('page-', '') : 'home';
+}
+
+/* ── Anchor nav highlight (About + People) ── */
+function setupAnchorObs(sectionIds, navSelector) {
+  const links = document.querySelectorAll(navSelector + ' .anchor-link');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        links.forEach((a, i) => a.classList.toggle('active', sectionIds[i] === id));
+      }
+    });
+  }, { rootMargin: '-25% 0px -65% 0px' });
+  sectionIds.forEach(id => { const el = document.getElementById(id); if (el) obs.observe(el); });
+}
+
+setupAnchorObs(
+  ['principles','mission','focus','actions','cooperations','research-ab'],
+  '#anchor-nav'
+);
+setupAnchorObs(
+  ['ppl-team','ppl-researchers','ppl-ideas'],
+  '#ppl-anchor-nav'
+);
+
+setupAnchorObs(
+  ['res-clusters','res-method','res-publications','res-collab'],
+  '#res-anchor-nav'
+);
+
+/* ── Init ── */
+buildPubList();
+buildProfGrid();
+runFadeObserver();
+</script>
+
+</body>
+</html>
